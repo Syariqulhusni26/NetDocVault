@@ -77,9 +77,9 @@ NetDocVault adalah aplikasi web enterprise internal untuk merekapitulasi, mengel
 
 ### Di Lingkungan Windows / VM Lokal
 
-1. **Buka Terminal PowerShell di folder proyek:**
+1. **Buka Terminal di folder proyek:**
    ```powershell
-   cd "C:\Users\msi\Documents\BNCT-IT Division\Web Untuk Bang Fachri\NetDocVault"
+   cd NetDocVault
    ```
 
 2. **Masuk ke Virtual Environment:**
@@ -91,23 +91,24 @@ NetDocVault adalah aplikasi web enterprise internal untuk merekapitulasi, mengel
    ```powershell
    python app.py
    ```
-   *Atau langsung jalankan skrip:*
+   *Atau langsung jalankan skrip runner:*
    ```powershell
    .\run.ps1
+   # atau klik run.bat
    ```
 
 4. **Akses melalui Browser:**
-   - Akses dari localhost: `http://127.0.0.1:5000`
-   - Akses dari jaringan LAN / WiFi VM: `http://192.168.22.152:5000` (atau IP VM Anda)
+   - Akses lokal: `http://127.0.0.1:5000`
+   - Akses jaringan / VM: `http://<IP_SERVER_ANDA>:5000`
 
 ---
 
 ## 🔐 Akun Default Sistem
 
-| Username | Password Default | Peran | Catatan |
-|---|---|---|---|
-| `admin` | `ganti-saya` *(atau password baru Anda)* | Administrator | Akses penuh seluruh modul dan hak akses |
-| `staf.it` | *(Didaftarkan oleh admin)* | User | Akses operasional upload, update & diff |
+| Username | Peran | Catatan |
+|---|---|---|
+| `admin` | Administrator | Akses penuh seluruh modul dan hak akses (Password dikonfigurasi via `INITIAL_ADMIN_PASSWORD` di `.env`) |
+| `staf.it` | User | Akses operasional upload, update & diff (Password dikonfigurasi via `INITIAL_USER_PASSWORD` di `.env`) |
 
 > **Catatan:** Pengguna baru atau akun dengan status `must_change_password` akan otomatis diarahkan ke halaman ganti password saat login pertama kali.
 
@@ -115,11 +116,21 @@ NetDocVault adalah aplikasi web enterprise internal untuk merekapitulasi, mengel
 
 ## ⚙️ Konfigurasi Environment (`.env`)
 
-Buat atau sesuaikan file `.env` di direktori utama:
+Salin template file konfigurasi `.env.example` menjadi `.env` di direktori utama:
+
+```bash
+# Di Linux / macOS:
+cp .env.example .env
+
+# Di Windows PowerShell:
+Copy-Item .env.example .env
+```
+
+Sesuaikan parameter di file `.env` (file ini dilindungi oleh `.gitignore` sehingga tidak akan terunggah ke repositori):
 
 ```env
-# Kunci Rahasia Session & CSRF
-SECRET_KEY=kunci-rahasia-produksi-bnct-2026
+# Kunci Rahasia Session & CSRF (Gunakan string acak panjang untuk lingkungan produksi)
+SECRET_KEY=your-super-secret-random-key-change-in-production
 
 # Koneksi Database (SQLite lokal atau PostgreSQL)
 DATABASE_URL=sqlite:///netdocvault.db
@@ -127,9 +138,15 @@ DATABASE_URL=sqlite:///netdocvault.db
 # Kustomisasi URL Administrasi (Menyembunyikan rute admin standar)
 ADMIN_URL_PREFIX=/management
 
-# Batas Maksimal Upload (25 MB)
+# Batas Maksimal Upload Berkas (25 MB)
 MAX_CONTENT_LENGTH=26214400
+
+# Kredensial Akun Awal Saat First Run
+INITIAL_ADMIN_PASSWORD=GantiDenganPasswordKuatAdmin
+INITIAL_USER_PASSWORD=GantiDenganPasswordKuatUser
 ```
+
+> ⚠️ **PENTING:** Jangan pernah meng-commit file `.env` asli ke GitHub. Selalu simpan kredensial dan kunci rahasia secara aman di server produksi.
 
 ---
 
@@ -221,7 +238,7 @@ Jika aplikasi dipindahkan ke server Linux Ubuntu/Debian produksi:
    ```nginx
    server {
        listen 80;
-       server_name netdocvault.bnct.local;
+       server_name netdocvault.example.com;
        client_max_body_size 30M;
 
        location / {
