@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, user_avatar %}
+
+{% block title %}{{ _('Manajemen Pengguna - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set users_actions %}
+<button type="button" class="btn btn-primary" onclick="toggleAddUserForm()">
+  <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+  <span>{{ _('Tambah Pengguna') }}</span>
+</button>
+{% endset %}
+
+{{ page_header(_('Manajemen Pengguna'), _('Daftar Pengguna Sistem - Kelola akun, peran, dan status akses staf IT BNCT'), actions=users_actions, short_title=_('Pengguna')) }}
+
+<!-- Collapsible Add User Form Card -->
+<div id="addUserCard" class="card card-static fade-in" style="display: none; margin-bottom: 24px;">
+  <div style="margin-bottom: 18px;">
+    <h3 style="font-size: 1.15rem; font-weight: 700;">{{ _('Daftarkan Akun Pengguna Baru') }}</h3>
+    <span class="text-sm text-muted">{{ _('Akun baru akan diwajibkan mengganti password saat pertama kali login') }}</span>
+  </div>
+
+  <form method="POST" action="{{ url_for('admin.add_user') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+      <div class="form-group">
+        <label for="username" class="form-label">{{ _('Username *') }}</label>
+        <input type="text" id="username" name="username" class="form-control" placeholder="{{ _('Contoh: ahmad.fauzi') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="full_name" class="form-label">{{ _('Nama Lengkap *') }}</label>
+        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="{{ _('Contoh: Ahmad Fauzi') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">{{ _('Password Sementara *') }}</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="{{ _('Minimal 6 karakter') }}" minlength="6" required>
+      </div>
+
+      <div class="form-group">
+        <label for="role" class="form-label">{{ _('Peran (Role) *') }}</label>
+        <select id="role" name="role" class="form-control" required>
+          <option value="user">{{ _('User (Staf Operasional)') }}</option>
+          <option value="admin">{{ _('Administrator (IT Lead / Full Access)') }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+      <button type="button" class="btn btn-secondary" onclick="toggleAddUserForm()">{{ _('Batal') }}</button>
+      <button type="submit" class="btn btn-primary">{{ _('Simpan Pengguna') }}</button>
+    </div>
+  </form>
+</div>
+
+<!-- Users Table Card -->
+<div class="card card-static table-responsive-cards fade-in">
+  <div style="margin-bottom: 16px;">
+    <h2 class="section-title">{{ _('Daftar Pengguna Sistem') }}</h2>
+  </div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ _('Pengguna') }}</th>
+          <th>{{ _('Peran') }}</th>
+          <th>{{ _('Status') }}</th>
+          <th>{{ _('Tanggal Bergabung') }}</th>
+          <th style="text-align: right;">{{ _('Aksi') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td data-label="{{ _('Pengguna') }}">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              {{ user_avatar(u, size='md') }}
+              <div>
+                <div style="font-weight: 700; color: var(--text);">{{ u.full_name }}</div>
+                <div class="text-xs text-muted">@{{ u.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td data-label="{{ _('Peran') }}">
+            {% if u.role == 'admin' %}
+            <span class="chip chip-blue" style="font-weight: 700;">ADMIN</span>
+            {% else %}
+            <span class="chip chip-gray">USER</span>
+            {% endif %}
+          </td>
+          <td data-label="{{ _('Status') }}">
+            {% if u.is_active %}
+            <span class="chip chip-green">{{ _('Aktif') }}</span>
+            {% else %}
+            <span class="chip chip-red">{{ _('Nonaktif') }}</span>
+            {% endif %}
+          </td>
+          <td data-label="{{ _('Bergabung') }}" style="font-size: 0.85rem; color: var(--text-secondary);">
+            {{ u.created_at.strftime('%d/%m/%Y') }}
+          </td>
+          <td data-label="{{ _('Aksi') }}" style="text-align: right;">
+            {% if u.id != current_user.id %}
+            <div style="display: inline-flex; gap: 8px;">
+              <!-- Toggle Active Form -->
+              <form method="POST" action="{{ url_for('admin.toggle_user', public_id=u.public_id) }}" style="display: inline;"
+                    data-confirm="{{ _('Apakah Anda yakin ingin mengubah status akun %(user)s?', user=u.username) }}"
+                    {{ 'data-danger="true"' if u.is_active else '' }}>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if u.is_active %}
+                <button type="submit" class="btn btn-sm btn-secondary" title="{{ _('Nonaktifkan Pengguna') }}">
+                  {{ _('Nonaktifkan') }}
+                </button>
+                {% else %}
+                <button type="submit" class="btn btn-sm btn-ink" title="{{ _('Aktifkan Pengguna') }}">
+                  {{ _('Aktifkan') }}
+                </button>
+                {% endif %}
+              </form>
+
+              <!-- Reset Password Form -->
+              <form method="POST" action="{{ url_for('admin.reset_password', public_id=u.public_id) }}" style="display: inline;"
+                    data-confirm="{{ _('Reset password akun %(user)s ke default dan paksa ubah pada saat login berikutnya?', user=u.username) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-secondary" title="{{ _('Reset Password') }}">
+                  <img src="{{ url_for('static', filename='icons/key.svg') }}" alt="" style="width: 14px; height: 14px;">
+                  <span>{{ _('Reset') }}</span>
+                </button>
+              </form>
+            </div>
+            {% else %}
+            <span class="chip chip-blue text-xs">{{ _('Akun Anda Sendiri') }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAddUserForm() {
+  const card = document.getElementById('addUserCard');
+  if (card.style.display === 'none' || card.style.display === '') {
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    card.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

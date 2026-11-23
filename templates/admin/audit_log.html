@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, pagination_nav, empty_state %}
+
+{% block title %}{{ _('Riwayat Aktivitas & Audit Log - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set audit_actions %}
+{% if current_user.has_permission('export_audit_log') %}
+<a href="{{ url_for('api.export_audit', user_id=filter_user_id, action=filter_action, date_from=filter_date_from, date_to=filter_date_to) }}"
+   class="btn btn-primary" title="{{ _('Unduh data audit terfilter ke file CSV') }}">
+  <img src="{{ url_for('static', filename='icons/download-cloud.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+  <span>{{ _('Ekspor CSV') }}</span>
+</a>
+{% endif %}
+{% endset %}
+
+{{ page_header(_('Riwayat Aktivitas (Audit Log)'), _('Rekap jejak audit keamanan seluruh aktivitas di NetDocVault'), actions=audit_actions, short_title=_('Audit Log')) }}
+
+<!-- 3 Summary Stats Cards -->
+<div class="stats-grid-top stats-grid-3" style="margin-bottom: 24px;">
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Total Aktivitas Tercatat') }}</span>
+    <div class="stat-card-number count-up">{{ stats.total_activities | format_number }}</div>
+    <div class="text-xs text-muted">{{ _('Rekap sejak sistem berjalan') }}</div>
+  </div>
+
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Pengguna Paling Aktif') }}</span>
+    <div class="stat-card-number" style="font-size: 1.6rem; margin-top: 12px;">
+      {{ stats.top_user.name if stats.top_user else '-' }}
+    </div>
+    <div class="text-xs text-muted">
+      {% if stats.top_user %}
+      {{ stats.top_user.count }} {{ _('log tindakan') }}
+      {% else %}
+      {{ _('Belum ada aktivitas') }}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Tindakan Terbanyak') }}</span>
+    <div class="stat-card-number" style="font-size: 1.6rem; margin-top: 12px; color: var(--accent);">
+      {{ (stats.top_action.action | translate_action) if stats.top_action else '-' }}
+    </div>
+    <div class="text-xs text-muted">
+      {% if stats.top_action %}
+      {{ stats.top_action.count }} {{ _('kali dieksekusi') }}
+      {% else %}
+      {{ _('Belum ada aktivitas') }}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filter Bar & Export Actions -->
+<div class="card card-soft card-static fade-in" style="margin-bottom: 24px; padding: 18px 20px;">
+  {% set active_filter_count = (1 if filter_user_id else 0) + (1 if filter_action else 0) + (1 if filter_date_from else 0) + (1 if filter_date_to else 0) %}
+  <div class="filter-toggle-mobile-bar">
+    <button type="button" class="btn btn-secondary btn-filter-toggle" id="toggleFilterBtn" aria-expanded="false" style="flex: 1; justify-content: center;">
+      <img src="{{ url_for('static', filename='icons/filter.svg') }}" alt="" style="width: 16px; height: 16px;">
+      <span>{{ _('Filter Log') }}</span>
+      {% if active_filter_count > 0 %}
+      <span class="chip chip-blue text-xs" style="margin-left: 6px;">{{ active_filter_count }}</span>
+      {% endif %}
+    </button>
+    {% if active_filter_count > 0 %}
+    <a href="{{ url_for('admin.audit_log') }}" class="btn btn-secondary" style="min-width: 44px; justify-content: center;">
+      {{ _('Reset') }}
+    </a>
+    {% endif %}
+  </div>
+
+  <form method="GET" action="{{ url_for('admin.audit_log') }}" class="filter-form-responsive" id="auditFilterForm" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+    <!-- Filter User with Visible Label -->
+    <div class="filter-field-box">
+      <label class="filter-field-label" for="filterUserId">{{ _('Pengguna') }}</label>
+      <select name="user_id" id="filterUserId" class="form-control">
+        <option value="">{{ _('Semua Pengguna') }}</option>
+        {% for u in users %}
+        <option value="{{ u.id }}" {{ 'selected' if filter_user_id|string == u.id|string else '' }}>
+          {{ u.full_name }} ({{ u.username }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Filter Action with Visible Label -->
+    <div class="filter-field-box">
+      <label class="filter-field-label" for="filterAction">{{ _('Aksi') }}</label>
+      <select name="action" id="filterAction" class="form-control">
+        <option value="">{{ _('Semua Tindakan') }}</option>
+        <option value="upload" {{ 'selected' if filter_action == 'upload' else '' }}>{{ 'upload' | translate_action }}</option>
+        <option value="update" {{ 'selected' if filter_action == 'update' else '' }}>{{ 'update' | translate_action }}</option>
+        <option value="download" {{ 'selected' if filter_action == 'download' else '' }}>{{ 'download' | translate_action }}</option>
+        <option value="rollback" {{ 'selected' if filter_action == 'rollback' else '' }}>{{ 'rollback' | translate_action }}</option>
+        <option value="delete" {{ 'selected' if filter_action == 'delete' else '' }}>{{ 'delete' | translate_action }}</option>
+        <option value="login" {{ 'selected' if filter_action == 'login' else '' }}>{{ 'login' | translate_action }}</option>
+        <option value="logout" {{ 'selected' if filter_action == 'logout' else '' }}>{{ 'logout' | translate_action }}</option>
+        <option value="user_change" {{ 'selected' if filter_action == 'user_change' else '' }}>{{ 'user_change' | translate_action }}</option>
+        <option value="permission_change" {{ 'selected' if filter_action == 'permission_change' else '' }}>{{ 'permission_change' | translate_action }}</option>
+        <option value="category_change" {{ 'selected' if filter_action == 'category_change' else '' }}>{{ 'category_change' | translate_action }}</option>
+      </select>
+    </div>
+
+    <!-- Date From with Visible Label -->
+    <div class="filter-field-box">
+      <label class="filter-field-label" for="filterDateFrom">{{ _('Dari Tanggal') }}</label>
+      <input type="date" name="date_from" id="filterDateFrom" class="form-control" value="{{ filter_date_from }}">
+    </div>
+
+    <!-- Date To with Visible Label -->
+    <div class="filter-field-box">
+      <label class="filter-field-label" for="filterDateTo">{{ _('Sampai Tanggal') }}</label>
+      <input type="date" name="date_to" id="filterDateTo" class="form-control" value="{{ filter_date_to }}">
+    </div>
+
+    <!-- Filter Buttons (Terapkan + Reset) -->
+    <div class="audit-filter-buttons-mobile" style="display: flex; gap: 10px; align-items: flex-end;">
+      <button type="submit" class="btn btn-ink" style="height: 44px;">
+        <img src="{{ url_for('static', filename='icons/filter.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+        <span>{{ _('Filter') }}</span>
+      </button>
+
+      {% if filter_user_id or filter_action or filter_date_from or filter_date_to %}
+      <a href="{{ url_for('admin.audit_log') }}" class="btn btn-secondary" style="height: 44px; display: inline-flex; align-items: center;">
+        {{ _('Reset') }}
+      </a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Audit Log Table -->
+<div class="card card-static table-responsive-cards fade-in">
+  {% if logs %}
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 160px;">{{ _('Waktu (UTC+7)') }}</th>
+          <th>{{ _('Pengguna') }}</th>
+          <th>{{ _('Aksi') }}</th>
+          <th>{{ _('Dokumen / Objek') }}</th>
+          <th>{{ _('Rincian Keterangan') }}</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td data-label="{{ _('Waktu') }}" style="font-size: 0.85rem; color: var(--text-secondary);">
+            {{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+          </td>
+          <td data-label="{{ _('Pengguna') }}">
+            {% if log.user %}
+            <div style="font-weight: 700; font-size: 0.9rem;">{{ log.user.full_name }}</div>
+            <div class="text-xs text-muted">@{{ log.user.username }}</div>
+            {% else %}
+            <span class="text-muted">{{ _('Sistem') }}</span>
+            {% endif %}
+          </td>
+          <td data-label="{{ _('Aksi') }}">
+            {% if log.action in ['upload', 'update'] %}
+            <span class="chip chip-green">{{ log.action | translate_action }}</span>
+            {% elif log.action in ['delete', 'rollback'] %}
+            <span class="chip chip-red">{{ log.action | translate_action }}</span>
+            {% elif log.action in ['login', 'logout'] %}
+            <span class="chip chip-gray">{{ log.action | translate_action }}</span>
+            {% else %}
+            <span class="chip chip-blue">{{ log.action | translate_action }}</span>
+            {% endif %}
+          </td>
+          <td data-label="{{ _('Dokumen') }}">
+            {% if log.document %}
+            <a href="{{ url_for('documents.detail', public_id=log.document.public_id) }}" style="font-weight: 600; color: var(--text); text-decoration: none;">
+              {{ log.document.title }}
+            </a>
+            {% if log.version %}
+            <span class="chip chip-gray text-xs" style="margin-left: 4px;">v{{ log.version.version_number }}</span>
+            {% endif %}
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+          <td data-label="{{ _('Rincian') }}" style="font-size: 0.88rem; color: var(--text-secondary);">
+            {{ log.detail or '-' }}
+          </td>
+          <td data-label="IP Address">
+            <code class="font-mono text-xs" style="background-color: var(--card-soft); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">
+              {{ log.ip_address or '-' }}
+            </code>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {{ pagination_nav(pagination, 'admin.audit_log', user_id=filter_user_id, action=filter_action, date_from=filter_date_from, date_to=filter_date_to) }}
+  {% else %}
+  {{ empty_state(_("Tidak ada log riwayat yang sesuai dengan kriteria filter."), "clock") }}
+  {% endif %}
+</div>
+{% endblock %}

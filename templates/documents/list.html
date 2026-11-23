@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, document_card, pagination_nav, empty_state, user_avatar %}
+
+{% block title %}{{ _('Daftar Dokumen - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set list_actions %}
+{% if current_user.has_permission('upload_document') %}
+<a href="{{ url_for('documents.upload') }}" class="btn btn-primary" title="{{ _('Upload Dokumen Baru') }}">
+  <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+  <span>{{ _('Upload Dokumen') }}</span>
+</a>
+{% endif %}
+{% endset %}
+
+{{ page_header(_('Dokumen & Konfigurasi'), _('Koleksi dokumen kebijakan, SOP, runbook, dan konfigurasi jaringan BNCT'), actions=list_actions, short_title=_('Dokumen')) }}
+
+<!-- Search & Filter Controls -->
+<div class="card card-soft card-static fade-in" style="margin-bottom: 24px; padding: 18px 20px;">
+  <form method="GET" action="{{ url_for('documents.list_documents') }}" class="filter-form-responsive" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+    <div style="flex: 2; min-width: 240px; position: relative;">
+      <input type="text" name="q" class="form-control" placeholder="{{ _('Cari judul dokumen atau deskripsi...') }}" data-short-placeholder="{{ _('Cari dokumen...') }}" value="{{ q }}" style="padding-left: 42px;">
+      <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; opacity: 0.5;">
+    </div>
+
+    <div style="flex: 1; min-width: 180px;">
+      <select name="category_id" class="form-control">
+        <option value="">{{ _('Semua Kategori') }}</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if category_id|string == cat.id|string %}selected{% endif %}>
+          {{ cat.name | translate_category }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <input type="hidden" name="view" value="{{ view_mode }}">
+
+    <button type="submit" class="btn btn-ink">
+      <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="" style="width: 16px; height: 16px;">
+      <span>{{ _('Filter') }}</span>
+    </button>
+
+    {% if q or category_id %}
+    <a href="{{ url_for('documents.list_documents', view=view_mode) }}" class="btn btn-secondary">
+      {{ _('Reset') }}
+    </a>
+    {% endif %}
+
+    <!-- View Mode Toggle: Cards vs Table -->
+    <div style="margin-left: auto; display: flex; gap: 4px; background-color: var(--card); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border);">
+      <a href="{{ url_for('documents.list_documents', q=q, category_id=category_id, view='cards') }}"
+         class="btn-icon btn-icon-sm {% if view_mode != 'table' %}btn-ink{% else %}btn-secondary{% endif %}"
+         title="{{ _('Tampilan Kartu') }}">
+        <img src="{{ url_for('static', filename='icons/grid.svg') }}" alt="Cards" style="width: 16px; height: 16px;">
+      </a>
+      <a href="{{ url_for('documents.list_documents', q=q, category_id=category_id, view='table') }}"
+         class="btn-icon btn-icon-sm {% if view_mode == 'table' %}btn-ink{% else %}btn-secondary{% endif %}"
+         title="{{ _('Tampilan Tabel') }}">
+        <img src="{{ url_for('static', filename='icons/list.svg') }}" alt="Table" style="width: 16px; height: 16px;">
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Documents List Content -->
+{% if documents %}
+  {% if view_mode == 'table' %}
+  <!-- Table View -->
+  <div class="card card-static table-responsive-cards fade-in">
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">No</th>
+            <th>{{ _('Judul Dokumen') }}</th>
+            <th>{{ _('Kategori') }}</th>
+            <th>{{ _('Versi Terkini') }}</th>
+            <th>{{ _('Terakhir Diupdate') }}</th>
+            <th>{{ _('Kontributor') }}</th>
+            <th style="text-align: right;">{{ _('Aksi') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in documents %}
+          <tr>
+            <td data-label="No">{{ (pagination.page - 1) * pagination.per_page + loop.index }}</td>
+            <td data-label="{{ _('Judul') }}">
+              <a href="{{ url_for('documents.detail', public_id=doc.public_id) }}" style="font-weight: 700; color: var(--text); text-decoration: none;">
+                {{ doc.title }}
+              </a>
+              {% if doc.description %}
+              <div class="text-xs text-muted" style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                {{ doc.description }}
+              </div>
+              {% endif %}
+            </td>
+            <td data-label="{{ _('Kategori') }}">
+              <span class="chip chip-gray">{{ doc.category.name | translate_category }}</span>
+            </td>
+            <td data-label="{{ _('Versi') }}">
+              {% if doc.current_version %}
+              <span class="chip chip-blue">v{{ doc.current_version.version_number }}</span>
+              {% else %}
+              <span class="chip chip-gray">-</span>
+              {% endif %}
+            </td>
+            <td data-label="{{ _('Update') }}">
+              {% if doc.current_version %}
+              <span class="time-ago" data-time="{{ doc.current_version.uploaded_at.isoformat() }}">
+                {{ doc.current_version.uploaded_at | time_ago }}
+              </span>
+              {% else %}
+              <span>{{ doc.created_at.strftime('%d/%m/%Y') }}</span>
+              {% endif %}
+            </td>
+            <td data-label="{{ _('Kontributor') }}">
+              <div class="avatar-stack">
+                {% for c in doc.contributors[:3] %}
+                  {{ user_avatar(c, size='sm') }}
+                {% endfor %}
+              </div>
+            </td>
+            <td data-label="{{ _('Aksi') }}" style="text-align: right;">
+              <div style="display: inline-flex; gap: 8px;">
+                <a href="{{ url_for('documents.detail', public_id=doc.public_id) }}" class="btn btn-sm btn-secondary" title="{{ _('Buka Detail') }}">
+                  {{ _('Detail') }}
+                </a>
+                {% if doc.current_version and current_user.has_permission('download_document') %}
+                <a href="{{ url_for('documents.download', version_public_id=doc.current_version.public_id) }}" class="btn btn-sm btn-secondary" title="{{ _('Download') }}">
+                  <img src="{{ url_for('static', filename='icons/download.svg') }}" alt="Download" style="width: 14px; height: 14px;">
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <!-- Cards Grid View -->
+  <div class="doc-cards-grid">
+    {% for doc in documents %}
+      {{ document_card(doc) }}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {{ pagination_nav(pagination, 'documents.list_documents', q=q, category_id=category_id, view=view_mode) }}
+
+{% else %}
+  {{ empty_state(_("Tidak ada dokumen atau berkas konfigurasi yang cocok dengan pencarian Anda."), "file-text") }}
+{% endif %}
+{% endblock %}

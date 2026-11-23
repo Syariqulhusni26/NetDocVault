@@ -1,0 +1,176 @@
+{# ==========================================================================
+   NetDocVault Jinja Macros - Ember Theme
+   ========================================================================== #}
+
+{% macro page_header(title, subtitle=None, actions=None, short_title=None) %}
+<div class="page-header-wrapper fade-in">
+  <div class="page-header-title-box">
+    <h1 class="page-title">
+      {% if short_title %}
+      <span class="title-full">{{ title }}</span>
+      <span class="title-short">{{ short_title }}</span>
+      {% else %}
+      {{ title }}
+      {% endif %}
+    </h1>
+    {% if subtitle %}
+    <div class="page-subtitle">{{ subtitle }}</div>
+    {% endif %}
+  </div>
+  {% if actions %}
+  <div class="page-header-actions">
+    {{ actions }}
+  </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro lang_switcher(active_lang='id', next_url=None) %}
+<div class="lang-switcher-pill" role="group" aria-label="Language Selector">
+  <form action="{{ url_for('set_language') }}" method="POST" class="lang-pill-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url or request.full_path or request.path }}">
+    <input type="hidden" name="language" value="id">
+    <button type="submit" class="lang-pill-btn {% if active_lang == 'id' %}active{% endif %}" title="Bahasa Indonesia" aria-pressed="{{ 'true' if active_lang == 'id' else 'false' }}">ID</button>
+  </form>
+  <span class="lang-pill-separator">|</span>
+  <form action="{{ url_for('set_language') }}" method="POST" class="lang-pill-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url or request.full_path or request.path }}">
+    <input type="hidden" name="language" value="en">
+    <button type="submit" class="lang-pill-btn {% if active_lang == 'en' %}active{% endif %}" title="English" aria-pressed="{{ 'true' if active_lang == 'en' else 'false' }}">EN</button>
+  </form>
+</div>
+{% endmacro %}
+
+{% macro user_avatar(user, size='md') %}
+{% set size_cls = 'user-avatar-lg' if size == 'lg' else ('user-avatar-sm' if size == 'sm' else 'user-avatar-md') %}
+{% if user and user.avatar_url %}
+<img src="{{ user.avatar_url }}" alt="{{ user.full_name }}" class="user-avatar {{ size_cls }}" loading="lazy">
+{% elif user %}
+<div class="user-avatar {{ size_cls }}" title="{{ user.full_name }}">
+  {{ user.full_name[:1] | upper }}
+</div>
+{% else %}
+<div class="user-avatar {{ size_cls }}" style="background-color: var(--chip-gray-bg); color: var(--chip-gray-text);">
+  ?
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro stats_card(title, value, change='', icon='activity', variant='default') %}
+{% if variant == 'primary' or variant == 'navy' or variant == 'orange' %}
+<div class="card-navy-accent fade-in">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div>
+      <span class="stat-card-label" style="color: rgba(255, 255, 255, 0.85);">{{ title }}</span>
+      <div class="stat-card-number count-up" style="color: #FFFFFF;">{{ value }}</div>
+      {% if change %}<div class="text-xs" style="color: rgba(255, 255, 255, 0.9); margin-top: 4px;">{{ change }}</div>{% endif %}
+    </div>
+    <div style="width: 44px; height: 44px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center;">
+      <img src="{{ url_for('static', filename='icons/' + icon + '.svg') }}" alt="" style="width: 22px; height: 22px; filter: brightness(0) invert(1);">
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card fade-in">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div>
+      <span class="stat-card-label">{{ title }}</span>
+      <div class="stat-card-number count-up">{{ value }}</div>
+      {% if change %}<div class="text-xs text-muted" style="margin-top: 4px;">{{ change }}</div>{% endif %}
+    </div>
+    <div style="width: 44px; height: 44px; border-radius: 50%; background-color: var(--card-soft); display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);">
+      <img src="{{ url_for('static', filename='icons/' + icon + '.svg') }}" alt="" style="width: 22px; height: 22px;">
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro document_card(doc) %}
+<a href="{{ url_for('documents.detail', public_id=doc.public_id) }}" class="card doc-card fade-in">
+  <div>
+    <div class="doc-card-header">
+      <span class="chip chip-gray">
+        {{ doc.category.name | translate_category }}
+      </span>
+      {% if doc.current_version %}
+      <span class="chip chip-blue">
+        v{{ doc.current_version.version_number }}
+      </span>
+      {% endif %}
+    </div>
+
+    <h3 class="doc-card-title">{{ doc.title }}</h3>
+    <p class="doc-card-desc">{{ doc.description or _('Tidak ada deskripsi singkat untuk dokumen ini.') }}</p>
+  </div>
+
+  <div>
+    <!-- Freshness bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px;">
+      <span>{{ _('Terakhir diupdate') }}</span>
+      {% if doc.current_version %}
+      <span class="time-ago" data-time="{{ doc.current_version.uploaded_at.isoformat() }}">
+        {{ doc.current_version.uploaded_at | time_ago }}
+      </span>
+      {% else %}
+      <span>{{ doc.created_at.strftime('%d/%m/%Y') }}</span>
+      {% endif %}
+    </div>
+    <div class="freshness-bar">
+      <div class="freshness-fill" style="width: 85%;"></div>
+    </div>
+
+    <div class="doc-card-footer">
+      <div class="avatar-stack">
+        {% for c in doc.contributors[:3] %}
+          {{ user_avatar(c, size='sm') }}
+        {% endfor %}
+      </div>
+      <span style="font-weight: 600; color: var(--text);">
+        {{ doc.version_count }} {{ _('Versi') }}
+      </span>
+    </div>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro pagination_nav(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<nav style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 28px;">
+  {% if pagination.has_prev %}
+  <a href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) }}" class="btn btn-secondary btn-sm">
+    &laquo; {{ _('Sebelumnya') }}
+  </a>
+  {% endif %}
+
+  {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if p %}
+      <a href="{{ url_for(endpoint, page=p, **kwargs) }}"
+         class="btn btn-sm {% if p == pagination.page %}btn-primary{% else %}btn-secondary{% endif %}"
+         style="min-width: 40px; min-height: 40px; padding: 6px 12px; display: inline-flex; align-items: center; justify-content: center;">
+        {{ p }}
+      </a>
+    {% else %}
+      <span style="color: var(--muted); padding: 0 4px;">…</span>
+    {% endif %}
+  {% endfor %}
+
+  {% if pagination.has_next %}
+  <a href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) }}" class="btn btn-secondary btn-sm">
+    {{ _('Berikutnya') }} &raquo;
+  </a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro empty_state(message, icon='inbox') %}
+<div class="card card-soft" style="text-align: center; padding: 48px 20px; margin: 16px 0;">
+  <div style="width: 56px; height: 56px; border-radius: 50%; background-color: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+    <img src="{{ url_for('static', filename='icons/' + icon + '.svg') }}" alt="" style="width: 26px; height: 26px; opacity: 0.6;">
+  </div>
+  <p style="color: var(--muted); font-size: 0.95rem; max-width: 440px; margin: 0 auto;">{{ message }}</p>
+</div>
+{% endmacro %}

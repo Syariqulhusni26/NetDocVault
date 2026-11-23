@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, stats_card, user_avatar, empty_state %}
+
+{% block title %}{{ _('Dashboard - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{{ page_header(_('Dashboard'), _('Sistem Rekap Dokumen & Konfigurasi Jaringan BNCT')) }}
+
+<!-- Top Search Bar with Category Filter -->
+<div class="card card-soft card-static fade-in" style="margin-bottom: 24px; padding: 16px 20px;">
+  <form method="GET" action="{{ url_for('documents.list_documents') }}" class="filter-form-responsive" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+    <div style="flex: 2; min-width: 240px; position: relative;">
+      <input type="text" name="q" class="form-control" placeholder="{{ _('Cari judul dokumen, nomor SOP, atau konfigurasi...') }}" data-short-placeholder="{{ _('Cari dokumen...') }}" style="padding-left: 42px;">
+      <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; opacity: 0.5;">
+    </div>
+
+    <div style="flex: 1; min-width: 180px;">
+      <select name="category_id" class="form-control">
+        <option value="">{{ _('Semua Kategori') }}</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}">{{ cat.name | translate_category }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-ink">
+      <img src="{{ url_for('static', filename='icons/search.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+      <span>{{ _('Cari Dokumen') }}</span>
+    </button>
+  </form>
+</div>
+
+<!-- Stats Grid Top (3 Big Numbers + Health Gauge) -->
+<div class="stats-grid-top">
+  {{ stats_card(_("Total Dokumen"), total_docs | format_number, change=_("+100%% total data"), icon="file-text") }}
+  {{ stats_card(_("Total Versi"), total_versions | format_number, change=_("Seluruh iterasi"), icon="layers") }}
+  {{ stats_card(_("Update 7 Hari Terakhir"), weekly_updates | format_number, change=weekly_change_text, icon="trending-up", variant="navy") }}
+
+  <!-- Health Gauge Card (Half-circle meter, navy sweep, red tip) -->
+  <div class="card fade-in" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <span class="stat-card-label">{{ _('Kesehatan Dokumen') }}</span>
+        <div class="stat-card-number count-up">{{ health_percentage }}%</div>
+        <div class="text-xs text-muted">{{ _('Diperbarui < 90 hari') }}</div>
+      </div>
+      <!-- Half-Circle SVG Gauge Meter (Navy sweep with red tip) -->
+      <div style="width: 78px; height: 46px; position: relative; overflow: hidden; display: flex; justify-content: center;">
+        <svg viewBox="0 0 100 55" style="width: 100%; height: 100%;">
+          <!-- Background Track -->
+          <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="var(--card-soft)" stroke-width="8" stroke-linecap="round" />
+          <!-- Navy Sweep -->
+          {% set dash_total = 125.66 %}
+          {% set dash_val = (health_percentage / 100) * dash_total %}
+          <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="{{ dash_total }}" stroke-dashoffset="{{ dash_total - dash_val }}"
+                style="transition: stroke-dashoffset 0.8s ease;" />
+          <!-- Red Accent Marker Tip -->
+          <circle cx="90" cy="50" r="5" fill="var(--accent)" stroke="var(--shell)" stroke-width="1.5" />
+        </svg>
+      </div>
+    </div>
+    <!-- Mini progress bar -->
+    <div class="freshness-bar" style="margin-top: 14px;">
+      <div class="freshness-fill" style="--width: {{ health_percentage }}%; width: var(--width, 100%);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Two-Column Grid -->
+<div class="dashboard-main-grid">
+  
+  <!-- Left Column: Activity Chart & Weekly Heatmap -->
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    
+    <!-- Chart Card -->
+    <div class="card card-static fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2 class="section-title">{{ _('Aktivitas Pembaruan') }}</h2>
+          <span class="text-sm text-muted">{{ _('Statistik dokumen yang diunggah dan diupdate') }}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="background-color: var(--card-soft); border-radius: var(--radius-pill); padding: 4px; display: inline-flex; gap: 4px;">
+            <button type="button" class="btn btn-sm btn-secondary active" data-chart-period="7d">{{ _('7 Hari') }}</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-chart-period="30d">{{ _('30 Hari') }}</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-chart-period="90d">{{ _('90 Hari') }}</button>
+          </div>
+          {% if current_user.has_permission('export_audit_log') %}
+          <a href="{{ url_for('api.export_audit') }}" class="btn-icon btn-icon-sm" title="{{ _('Ekspor Data ke CSV') }}">
+            <img src="{{ url_for('static', filename='icons/download-cloud.svg') }}" alt="Export" style="width: 16px; height: 16px;">
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="height: 250px; position: relative;">
+        <canvas id="activityChartCanvas" data-chart='{{ chart_data }}'></canvas>
+      </div>
+    </div>
+
+    <!-- 7x24 Weekly Activity Matrix (Jam x Hari) -->
+    <div class="card card-static fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <h2 class="section-title">{{ _('Matriks Aktivitas Mingguan (Jam &times; Hari)') }}</h2>
+          <span class="text-sm text-muted">{{ _('Intensitas aktivitas per jam') }} &middot; {{ hourly_matrix.week_label if hourly_matrix else _('Minggu Ini') }}</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted);">
+          <span style="display: inline-flex; align-items: center; gap: 4px;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--border);"></span> 0
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;">
+            <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary-100); border: 1px solid var(--primary-200);"></span> 1-2
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background-color: var(--primary);"></span> 3-5
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 4px;">
+            <span style="width: 12px; height: 12px; border-radius: 50%; background-color: var(--accent); box-shadow: 0 0 6px var(--accent-glow);"></span> 6+
+          </span>
+        </div>
+      </div>
+
+      {% if hourly_matrix and hourly_matrix.days %}
+      <!-- Desktop & Tablet Matrix View (> 640px) -->
+      <div class="heatmap-desktop-matrix" style="overflow-x: auto; padding-bottom: 4px;">
+        <div style="min-width: 560px;">
+          <!-- Hour Column Markers (00..23) -->
+          <div style="display: grid; grid-template-columns: 70px repeat(24, 1fr); gap: 3px; margin-bottom: 6px; padding: 0 4px;">
+            <div></div>
+            {% for h in range(24) %}
+            <div style="font-size: 0.65rem; color: var(--muted); text-align: center; font-weight: 600;">
+              {% if h % 4 == 0 %}{{ '%02d'|format(h) }}{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Day Rows -->
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            {% for day in hourly_matrix.days %}
+            <div class="hourly-day-row {% if day.is_today %}is-today-row{% endif %}" style="display: grid; grid-template-columns: 70px repeat(24, 1fr); gap: 3px; align-items: center; padding: 4px 6px; border-radius: 8px;">
+              <div>
+                {% if day.is_today %}
+                <span class="chip chip-ink" style="padding: 2px 8px; font-size: 0.72rem; font-weight: 700;">
+                  {{ day.name[:3] }}
+                </span>
+                {% else %}
+                <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); padding-left: 6px;">
+                  {{ day.name[:3] }}
+                </span>
+                {% endif %}
+              </div>
+
+              {% for h in range(24) %}
+              {% set count = day.hours[h] %}
+              <div style="display: flex; align-items: center; justify-content: center; height: 20px;"
+                   title="{{ count }} pembaruan">
+                {% if count == 0 %}
+                <div style="width: 5px; height: 5px; border-radius: 50%; background-color: var(--border); opacity: 0.6;"></div>
+                {% elif count <= 2 %}
+                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--primary-100); border: 1px solid var(--primary-200); cursor: pointer;"></div>
+                {% elif count <= 5 %}
+                <div style="width: 11px; height: 11px; border-radius: 50%; background-color: var(--primary); cursor: pointer;"></div>
+                {% else %}
+                <div style="width: 14px; height: 14px; border-radius: 50%; background-color: var(--accent); box-shadow: 0 0 6px var(--accent-glow); cursor: pointer;"></div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Smartphone Day List View (<= 640px) -->
+      <div class="heatmap-mobile-list">
+        {% for day in hourly_matrix.days %}
+        {% set day_total = day.hours | sum %}
+        <div class="card card-soft" style="padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius-card-sm);">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-weight: 700; font-size: 0.88rem; color: var(--text);">{{ day.name }}</span>
+            {% if day.is_today %}
+            <span class="chip chip-ink text-xs" style="padding: 2px 6px;">{{ _('Hari Ini') }}</span>
+            {% endif %}
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            {% set bar_pct = 100 if (day_total * 20) > 100 else (day_total * 20) %}
+            <div class="heatmap-mini-bar">
+              <div class="heatmap-mini-fill {{ 'fill-red' if day_total > 5 else ('fill-blue' if day_total > 0 else 'fill-empty') }}"
+                   style="--bar-w: {{ bar_pct }}%; width: var(--bar-w, 0%);"></div>
+            </div>
+            <span class="chip {{ 'chip-red' if day_total > 5 else ('chip-blue' if day_total > 0 else 'chip-gray') }} text-xs" style="font-weight: 700; min-width: 60px; text-align: center;">
+              {{ day_total }} {{ _('update') }}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Right Column: Quick Upload Card, Recent Change Notes, Top Contributors -->
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    
+    <!-- Quick Upload Navy Card -->
+    {% if current_user.has_permission('upload_document') %}
+    <div class="card-navy-accent fade-in">
+      <div style="margin-bottom: 16px;">
+        <span class="chip" style="background-color: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 0.75rem;">
+          {{ _('Aksi Cepat') }}
+        </span>
+        <h3 style="font-size: 1.4rem; font-weight: 800; margin-top: 10px;">{{ _('Upload Dokumen Baru') }}</h3>
+        <p style="font-size: 0.88rem; opacity: 0.9; margin-top: 4px;">
+          {{ _('Tambahkan SOP, runbook, atau konfigurasi switch/router terbaru ke dalam sistem vault.') }}
+        </p>
+      </div>
+      <a href="{{ url_for('documents.upload') }}" class="btn btn-pill-white">
+        <img src="{{ url_for('static', filename='icons/upload.svg') }}" alt="" style="width: 16px; height: 16px;">
+        <span>{{ _('Buka Form Upload') }}</span>
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- Top Contributors Card -->
+    <div class="card card-static fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 class="section-title">{{ _('Kontributor Teratas') }}</h2>
+        <span class="text-xs text-muted">{{ _('Upload & Update') }}</span>
+      </div>
+
+      {% if top_contributors %}
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for c in top_contributors %}
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            {{ user_avatar(c.user, size='md') }}
+            <div>
+              <div style="font-weight: 700; font-size: 0.9rem;">{{ c.user.full_name }}</div>
+              <div class="text-xs text-muted">{{ c.user.role | upper }}</div>
+            </div>
+          </div>
+          <span class="chip chip-gray">{{ c.count }} {{ _('Tindakan') }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      {{ empty_state(_("Belum ada data kontributor."), "users") }}
+      {% endif %}
+    </div>
+
+    <!-- Recent Change Notes Preview -->
+    <div class="card card-static fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 class="section-title">{{ _('Catatan Perubahan Terbaru') }}</h2>
+        <a href="{{ url_for('admin.audit_log') if current_user.has_permission('view_audit_log') else '#' }}" class="text-xs text-muted" style="text-decoration: none;">{{ _('Lihat Semua &rarr;') }}</a>
+      </div>
+
+      {% if recent_versions %}
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for v in recent_versions %}
+        <div style="padding: 10px 14px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <a href="{{ url_for('documents.detail', public_id=v.document.public_id) }}" style="font-weight: 700; font-size: 0.88rem; color: var(--text); text-decoration: none;">
+              {{ v.document.title }}
+            </a>
+            <span class="chip chip-blue text-xs">v{{ v.version_number }}</span>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4;">
+            "{{ v.change_note }}"
+          </div>
+          <div class="text-xs text-muted" style="margin-top: 6px; display: flex; justify-content: space-between;">
+            <span>{{ v.uploader.full_name }}</span>
+            <span class="time-ago" data-time="{{ v.uploaded_at.isoformat() }}">{{ v.uploaded_at | time_ago }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      {{ empty_state(_("Belum ada riwayat catatan perubahan."), "layers") }}
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Admin Security & Stale Document Widgets -->
+{% if admin_security %}
+<div class="card card-static fade-in" style="margin-top: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="chip chip-blue" style="font-weight: 700;">ADMIN PANEL</span>
+      <h2 class="section-title">{{ _('Status Keamanan & Dokumen Usang') }}</h2>
+    </div>
+    <span class="text-xs text-muted">{{ _('Akses Khusus Administrator (IT Lead)') }}</span>
+  </div>
+
+  <div class="admin-security-grid">
+    <!-- 7-Day Login Attempts -->
+    <div style="padding: 18px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border);">
+      <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 14px; color: var(--text);">
+        {{ _('Percobaan Login (7 Hari Terakhir)') }}
+      </div>
+      <div style="display: flex; gap: 14px; margin-bottom: 14px;">
+        <div style="flex: 1; padding: 12px 14px; background-color: var(--card); border-radius: 12px; border: 1px solid var(--border);">
+          <div class="text-xs text-muted">{{ _('Sukses') }}</div>
+          <div style="font-size: 1.6rem; font-weight: 800; color: var(--chip-green-text); margin-top: 2px;">
+            {{ admin_security.success_logins }}
+          </div>
+        </div>
+        <div style="flex: 1; padding: 12px 14px; background-color: var(--card); border-radius: 12px; border: 1px solid var(--border);">
+          <div class="text-xs text-muted">{{ _('Gagal') }}</div>
+          <div style="font-size: 1.6rem; font-weight: 800; color: var(--accent); margin-top: 2px;">
+            {{ admin_security.failed_logins }}
+          </div>
+        </div>
+      </div>
+      <div class="text-xs text-muted">
+        {% if admin_security.failed_logins > 0 %}
+        {{ _('⚠️ Terdapat percobaan login gagal tercatat dalam log audit.') }}
+        {% else %}
+        {{ _('✅ Seluruh autentikasi normal dan aman.') }}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Stale Documents List (>90d) -->
+    <div style="padding: 18px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div style="font-weight: 700; font-size: 0.95rem; color: var(--text);">
+          {{ _('Dokumen Perlu Review (> 90 Hari Belum Diupdate)') }}
+        </div>
+        <span class="chip {% if admin_security.stale_docs %}chip-red{% else %}chip-green{% endif %} text-xs">
+          {{ admin_security.stale_docs|length }} {{ _('Dokumen') }}
+        </span>
+      </div>
+      {% if admin_security.stale_docs %}
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        {% for doc in admin_security.stale_docs %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background-color: var(--card); border-radius: 8px; border: 1px solid var(--border);">
+          <div style="min-width: 0; flex: 1; padding-right: 10px;">
+            <a href="{{ url_for('documents.detail', public_id=doc.public_id) }}" style="font-weight: 700; font-size: 0.88rem; color: var(--text); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ doc.title }}
+            </a>
+            <div class="text-xs text-muted">
+              {{ doc.category.name | translate_category }} &middot;
+              {% if doc.current_version %}
+              {{ _('Diperbarui') }} {{ doc.current_version.uploaded_at.strftime('%d/%m/%Y') }}
+              {% else %}
+              {{ _('Dibuat') }} {{ doc.created_at.strftime('%d/%m/%Y') }}
+              {% endif %}
+            </div>
+          </div>
+          <a href="{{ url_for('documents.update_version', public_id=doc.public_id) }}" class="btn btn-sm btn-secondary" style="font-size: 0.78rem; padding: 4px 10px; white-space: nowrap;">
+            {{ _('Update') }}
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-sm text-muted" style="padding: 12px 0;">
+        {{ _('Semua dokumen aktif telah diperbarui dalam 90 hari terakhir.') }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Floating Today's Activity Card (Dismissible) -->
+{% if hourly_matrix and hourly_matrix.today_activities %}
+<div id="todayActivityPopup" class="card card-static" style="position: fixed; bottom: 24px; right: 24px; width: 330px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); z-index: 999; animation: slideUp 0.3s ease; padding: 18px 20px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="chip chip-blue" style="font-weight: 700; font-size: 0.75rem;">{{ _('Hari Ini') }}</span>
+      <span style="font-size: 0.88rem; font-weight: 700; color: var(--text);">{{ _('Aktivitas Vault') }}</span>
+    </div>
+    <button type="button" onclick="document.getElementById('todayActivityPopup').remove()" style="background: none; border: none; font-size: 1.2rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px;">&times;</button>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 180px; overflow-y: auto;">
+    {% for act in hourly_matrix.today_activities %}
+    <div style="font-size: 0.82rem; padding: 6px 10px; background-color: var(--card-soft); border-radius: 8px;">
+      <div style="font-weight: 600; color: var(--text);">{{ act.document.title if act.document else (act.action | translate_action) }}</div>
+      <div class="text-xs text-muted" style="margin-top: 2px;">{{ act.created_at.strftime('%H:%M') }} &middot; {{ act.user.full_name if act.user else _('Sistem') }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <a href="{{ url_for('documents.list_documents') }}" class="btn btn-sm btn-primary" style="width: 100%; justify-content: center; font-size: 0.82rem;">
+    {{ _('Lihat Semua Dokumen &rarr;') }}
+  </a>
+</div>
+{% endif %}
+{% endblock %}

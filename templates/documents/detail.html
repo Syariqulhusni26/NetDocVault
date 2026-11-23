@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, user_avatar, empty_state %}
+
+{% block title %}{{ document.title }} - NetDocVault{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set detail_actions %}
+  {% if current_user.has_permission('update_version') %}
+  <a href="{{ url_for('documents.update_version', public_id=document.public_id) }}" class="btn btn-primary">
+    <img src="{{ url_for('static', filename='icons/upload.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+    <span>{{ _('Update Versi') }}</span>
+  </a>
+  {% endif %}
+
+  {% if versions|length >= 2 and current_user.has_permission('diff_view') %}
+  <a href="{{ url_for('documents.diff_view', public_id=document.public_id) }}" class="btn btn-secondary">
+    <img src="{{ url_for('static', filename='icons/git-compare.svg') }}" alt="" style="width: 16px; height: 16px;">
+    <span>{{ _('Bandingkan Versi (Diff)') }}</span>
+  </a>
+  {% endif %}
+
+  {% if document.current_version and current_user.has_permission('download_document') %}
+  <a href="{{ url_for('documents.download', version_public_id=document.current_version.public_id) }}" class="btn btn-secondary">
+    <img src="{{ url_for('static', filename='icons/download.svg') }}" alt="" style="width: 16px; height: 16px;">
+    <span>{{ _('Download Terkini') }}</span>
+  </a>
+  {% endif %}
+
+  {% if current_user.has_permission('delete_document') %}
+  <form method="POST" action="{{ url_for('documents.delete', public_id=document.public_id) }}" style="display: inline;" data-confirm="{{ _('Apakah Anda yakin ingin menghapus dokumen ini?') }}" data-danger="true">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-danger">
+      <img src="{{ url_for('static', filename='icons/trash-2.svg') }}" alt="" style="width: 16px; height: 16px;">
+      <span>{{ _('Hapus') }}</span>
+    </button>
+  </form>
+  {% endif %}
+{% endset %}
+
+{% set detail_subtitle %}
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+  <span class="chip chip-gray">{{ document.category.name | translate_category }}</span>
+  {% if document.current_version %}
+  <span class="chip chip-red">v{{ document.current_version.version_number }} ({{ _('Terkini') }})</span>
+  {% endif %}
+  {% if document.description %}
+  <span class="text-xs text-muted" style="margin-left: 4px;">{{ document.description }}</span>
+  {% endif %}
+</div>
+{% endset %}
+
+{{ page_header(document.title, subtitle=detail_subtitle, actions=detail_actions) }}
+
+<!-- Document Information Metadata Cards -->
+<div class="card card-static fade-in" style="margin-bottom: 24px;">
+  <h2 class="section-title" style="margin-bottom: 16px;">{{ _('Informasi Dokumen') }}</h2>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+    <div>
+      <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Dibuat Oleh') }}</span>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+        {{ user_avatar(document.creator, size='sm') }}
+        <span style="font-weight: 600;">{{ document.creator.full_name }}</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Tanggal Dibuat') }}</span>
+      <div style="font-weight: 600; margin-top: 6px;">
+        {{ document.created_at.strftime('%d/%m/%Y, %H:%M') }}
+      </div>
+    </div>
+
+    <div>
+      <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Kategori') }}</span>
+      <div style="margin-top: 6px;">
+        <span class="chip chip-gray">{{ document.category.name | translate_category }}</span>
+      </div>
+    </div>
+
+    {% if document.current_version %}
+    <div>
+      <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Ukuran Berkas') }}</span>
+      <div style="font-weight: 600; margin-top: 6px;">
+        {{ document.current_version.file_size | format_filesize }}
+      </div>
+    </div>
+
+    <div>
+      <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Checksum SHA-256') }}</span>
+      <div style="margin-top: 6px;">
+        <code class="font-mono break-words"
+          style="font-size: 0.78rem; background-color: var(--card-soft); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); word-break: break-all; overflow-wrap: anywhere; display: inline-block; max-width: 100%;"
+          title="{{ document.current_version.sha256 }}">
+          {{ document.current_version.sha256[:16] }}…
+        </code>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if document.description %}
+  <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+    <span class="text-xs text-muted" style="text-transform: uppercase; font-weight: 700;">{{ _('Deskripsi') }}</span>
+    <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.6;">
+      {{ document.description }}
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Version History Timeline -->
+<div class="card card-static fade-in">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+      <h2 class="section-title">{{ _('Riwayat Versi') }}</h2>
+      <span class="text-sm text-muted">{{ _('Seluruh iterasi pembaruan file dan catatan perubahan') }}</span>
+    </div>
+    <span class="chip chip-gray">{{ ngettext('%(num)d versi terdaftar', '%(num)d versi terdaftar', versions|length, num=versions|length) }}</span>
+  </div>
+
+  {% if versions %}
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    {% for ver in versions %}
+    {% set is_current = (ver.id == document.current_version_id) %}
+    <div class="version-card {% if is_current %}is-current-version{% else %}version-card-inactive{% endif %}">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <span class="chip {% if is_current %}chip-red{% else %}chip-gray{% endif %}" style="font-weight: 700;">
+              v{{ ver.version_number }}
+            </span>
+            {% if is_current %}
+            <span class="chip chip-green text-xs">{{ _('Versi Terkini') }}</span>
+            {% endif %}
+            <span class="text-xs text-muted">
+              {{ ver.uploaded_at.strftime('%d/%m/%Y %H:%M') }} &middot; {{ _('oleh') }} <strong>{{ ver.uploader.full_name }}</strong>
+            </span>
+          </div>
+
+          {% if ver.change_note %}
+          <div
+            style="font-size: 0.92rem; color: var(--text); padding: 8px 12px; background-color: var(--card-soft); border-left: 3px solid var(--accent); border-radius: 4px; margin: 8px 0;">
+            {{ ver.change_note }}
+          </div>
+          {% endif %}
+
+          <div
+            class="break-words"
+            style="display: flex; gap: 14px; align-items: center; font-size: 0.8rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap;">
+            <span style="overflow-wrap: anywhere; word-break: break-all;">📄 {{ ver.original_filename }}</span>
+            <span>📦 {{ ver.file_size | format_filesize }}</span>
+            <span class="font-mono" title="{{ ver.sha256 }}" style="overflow-wrap: anywhere; word-break: break-all;">🔑 SHA: {{ ver.sha256[:12] }}…</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          {% if current_user.has_permission('download_document') %}
+          <a href="{{ url_for('documents.download', version_public_id=ver.public_id) }}"
+            class="btn btn-sm btn-secondary" title="{{ _('Download Versi Ini') }}">
+            <img src="{{ url_for('static', filename='icons/download.svg') }}" alt="" style="width: 14px; height: 14px;">
+            <span>{{ _('Download') }}</span>
+          </a>
+          {% endif %}
+
+          {% if current_user.has_permission('rollback_version') and not is_current %}
+          <form method="POST"
+            action="{{ url_for('documents.rollback', public_id=document.public_id, version_public_id=ver.public_id) }}"
+            style="display: inline;"
+            data-confirm="{{ _('Apakah Anda yakin ingin melakukan rollback ke versi %(ver)s? Tindakan ini akan membuat versi baru bernomor v%(next_ver)s.', ver=ver.version_number, next_ver=((document.current_version.version_number + 1) if document.current_version else 2)) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-secondary" title="{{ _('Rollback ke Versi Ini') }}">
+              <img src="{{ url_for('static', filename='icons/rotate-ccw.svg') }}" alt="" style="width: 14px; height: 14px;">
+              <span>{{ _('Rollback') }}</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  {{ empty_state(_("Belum ada versi dokumen yang tersimpan."), "layers") }}
+  {% endif %}
+</div>
+{% endblock %}

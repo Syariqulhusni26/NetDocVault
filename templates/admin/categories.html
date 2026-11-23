@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+
+{% block title %}{{ _('Manajemen Kategori - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set categories_actions %}
+<button type="button" class="btn btn-primary" onclick="toggleAddCategoryForm()">
+  <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+  <span>{{ _('Tambah Kategori') }}</span>
+</button>
+{% endset %}
+
+{{ page_header(_('Kategori Dokumen'), _('Pengelompokan dokumen dan konfigurasi jaringan'), actions=categories_actions, short_title=_('Kategori')) }}
+
+<!-- Add Category Collapsible Form -->
+<div id="addCategoryCard" class="card card-static fade-in" style="display: none; max-width: 500px; margin-bottom: 24px;">
+  <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 14px;">{{ _('Tambah Kategori Baru') }}</h3>
+  
+  <form method="POST" action="{{ url_for('admin.add_category') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="name" class="form-label">{{ _('Nama Kategori *') }}</label>
+      <input type="text" id="name" name="name" class="form-control" placeholder="{{ _('Contoh: Firewall Rules, VPN Config') }}" required>
+    </div>
+
+    <div class="form-actions" style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+      <button type="button" class="btn btn-secondary" onclick="toggleAddCategoryForm()">{{ _('Batal') }}</button>
+      <button type="submit" class="btn btn-primary">{{ _('Simpan') }}</button>
+    </div>
+  </form>
+</div>
+
+<!-- Categories Table -->
+<div class="card card-static table-responsive-cards fade-in">
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 80px;">ID</th>
+          <th>{{ _('Nama Kategori') }}</th>
+          <th>{{ _('Jumlah Dokumen Aktif') }}</th>
+          <th style="text-align: right;">{{ _('Aksi') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        {% set active_doc_count = cat.documents.filter_by(is_deleted=False).count() %}
+        <tr>
+          <td data-label="ID" class="text-muted">#{{ cat.id }}</td>
+          <td data-label="{{ _('Nama Kategori') }}">
+            <span style="font-weight: 700; font-size: 0.95rem;">{{ cat.name | translate_category }}</span>
+          </td>
+          <td data-label="{{ _('Jumlah Dokumen') }}">
+            <span class="chip {{ 'chip-blue' if active_doc_count > 0 else 'chip-gray' }}">
+              {{ ngettext('%(num)d dokumen', '%(num)d dokumen', active_doc_count, num=active_doc_count) }}
+            </span>
+          </td>
+          <td data-label="{{ _('Aksi') }}" style="text-align: right;">
+            <form method="POST" action="{{ url_for('admin.delete_category', id=cat.id) }}" style="display: inline;"
+                  data-confirm="{{ _('Apakah Anda yakin ingin menghapus kategori ini?') }}"
+                  data-danger="true">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-danger"
+                      {% if active_doc_count > 0 %}disabled title="{{ _('Tidak dapat dihapus karena masih menampung dokumen aktif') }}"{% endif %}>
+                <img src="{{ url_for('static', filename='icons/trash-2.svg') }}" alt="" style="width: 14px; height: 14px;">
+                <span>{{ _('Hapus') }}</span>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleAddCategoryForm() {
+  const card = document.getElementById('addCategoryCard');
+  if (card.style.display === 'none' || card.style.display === '') {
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    card.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

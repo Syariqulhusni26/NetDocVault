@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+
+{% block title %}{{ _('Update Versi') }} - {{ document.title }} - NetDocVault{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{% set update_actions %}
+<a href="{{ url_for('documents.detail', public_id=document.public_id) }}" class="btn btn-secondary">
+  <img src="{{ url_for('static', filename='icons/arrow-left.svg') }}" alt="" style="width: 16px; height: 16px;">
+  <span>{{ _('Kembali') }}</span>
+</a>
+{% endset %}
+
+{% set update_subtitle %}
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px;">
+  <span class="chip chip-gray">{{ document.category.name | translate_category }}</span>
+  {% if document.current_version %}
+  <span class="chip chip-blue">v{{ document.current_version.version_number }} {{ _('saat ini') }}</span>
+  {% endif %}
+  <span style="font-weight: 600; color: var(--text);">{{ document.title }}</span>
+</div>
+{% endset %}
+
+{{ page_header(_('Update Versi Dokumen'), subtitle=update_subtitle, actions=update_actions, short_title=_('Update Versi')) }}
+
+<div class="card card-static fade-in" style="max-width: 680px; margin: 0 auto;">
+  <div style="margin-bottom: 20px;">
+    <span class="text-sm text-muted">{{ _('Unggah file revisi baru. Versi baru akan bernomor v%(ver)d dan riwayat versi lama tetap utuh.', ver=((document.current_version.version_number if document.current_version else 0) + 1)) }}</span>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- File Picker -->
+    <div class="form-group">
+      <label class="form-label">{{ _('File Revisi Baru *') }}</label>
+      <div id="dropZone" style="border: 2px dashed var(--border); border-radius: var(--radius-card-sm); padding: 28px 20px; text-align: center; background-color: var(--card-soft); cursor: pointer; transition: var(--transition);">
+        <img src="{{ url_for('static', filename='icons/upload.svg') }}" alt="" style="width: 32px; height: 32px; opacity: 0.6; margin-bottom: 6px;">
+        <div style="font-weight: 700; font-size: 0.95rem;">{{ _('Pilih berkas pembaruan atau seret ke sini') }}</div>
+        <div class="text-xs text-muted" style="margin-top: 4px;">
+          {{ _('Format file harus didukung (PDF, DOCX, XLSX, TXT, CFG, CONF, YAML, dll.)') }}
+        </div>
+        <div id="selectedFileName" style="display: none; margin-top: 10px; font-weight: 700; color: var(--primary); font-size: 0.88rem;"></div>
+        <input type="file" id="fileInput" name="file" style="display: none;" required>
+      </div>
+    </div>
+
+    <!-- Change Note (Mandatory) -->
+    <div class="form-group">
+      <label for="change_note" class="form-label">
+        {{ _('Catatan Perubahan (Change Note) *') }} <span style="color: #EF4444;">({{ _('Wajib Diisi') }})</span>
+      </label>
+      <textarea id="change_note" name="change_note" class="form-control" rows="4" required
+                placeholder="{{ _('Jelaskan secara ringkas perubahan apa saja yang dilakukan pada versi ini...') }}"></textarea>
+      <span class="form-hint">{{ _('Catatan perubahan sangat penting untuk audit log dan perbandingan riwayat antar versi.') }}</span>
+    </div>
+
+    <div class="form-actions" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px;">
+      <a href="{{ url_for('documents.detail', public_id=document.public_id) }}" class="btn btn-secondary">{{ _('Batal') }}</a>
+      <button type="submit" class="btn btn-primary">
+        <img src="{{ url_for('static', filename='icons/upload.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+        <span>{{ _('Simpan Versi Baru') }}</span>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const nameDisplay = document.getElementById('selectedFileName');
+
+  if (!dropZone || !fileInput) return;
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      nameDisplay.textContent = 'Berkas dipilih: ' + fileInput.files[0].name;
+      nameDisplay.style.display = 'block';
+      dropZone.style.borderColor = 'var(--primary)';
+    }
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = 'var(--primary)';
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.style.borderColor = 'var(--border)';
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 0) {
+      fileInput.files = e.dataTransfer.files;
+      nameDisplay.textContent = 'Berkas dipilih: ' + e.dataTransfer.files[0].name;
+      nameDisplay.style.display = 'block';
+    }
+  });
+});
+</script>
+{% endblock %}

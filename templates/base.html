@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="{{ current_locale }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}NetDocVault - BNCT{% endblock %}</title>
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+
+  <!-- Theme Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+
+  <!-- Immediate Theme Initializer to Prevent Flash of White/Dark -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('netdocvault-theme') || '{{ current_user.theme_preference if current_user.is_authenticated else "system" }}';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (saved === 'system' && prefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    })();
+  </script>
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <!-- Overlay for Mobile Sidebar Drawer -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main Application Shell (28px Radius Container) -->
+  <div class="app-shell">
+    {% from "_macros.html" import user_avatar, lang_switcher, page_header %}
+    
+    <!-- Capsule Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+      <!-- Brand Logo & Title -->
+      <a href="{{ url_for('documents.dashboard') }}" class="brand-header">
+        <div class="brand-capsule">
+          <img src="{{ url_for('static', filename='img/logo-bnct.png') }}" alt="BNCT" class="brand-logo-img">
+        </div>
+        <div class="brand-title">NetDocVault</div>
+      </a>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-nav">
+        {% if current_user.has_permission('view_dashboard') %}
+        <a href="{{ url_for('documents.dashboard') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'documents.dashboard' else '' }}"
+           data-tooltip="{{ _('Dashboard') }}">
+          <img src="{{ url_for('static', filename='icons/layout-dashboard.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Dashboard') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('view_documents') %}
+        <a href="{{ url_for('documents.list_documents') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'documents.list_documents' else '' }}"
+           data-tooltip="{{ _('Dokumen') }}">
+          <img src="{{ url_for('static', filename='icons/file-text.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Dokumen') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('upload_document') %}
+        <a href="{{ url_for('documents.upload') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'documents.upload' else '' }}"
+           data-tooltip="{{ _('Upload Dokumen') }}">
+          <img src="{{ url_for('static', filename='icons/upload.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Upload Dokumen') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('view_audit_log') %}
+        <a href="{{ url_for('admin.audit_log') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'admin.audit_log' else '' }}"
+           data-tooltip="{{ _('Riwayat') }}">
+          <img src="{{ url_for('static', filename='icons/clock.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Riwayat') }}</span>
+        </a>
+        {% endif %}
+
+        {% set can_admin = current_user.has_permission('manage_permissions') or current_user.has_permission('manage_users') or current_user.has_permission('manage_categories') %}
+        {% if can_admin %}
+        <div class="nav-section-label">{{ _('PENGATURAN') }}</div>
+
+        {% if current_user.has_permission('manage_permissions') %}
+        <a href="{{ url_for('admin.permissions') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'admin.permissions' else '' }}"
+           data-tooltip="{{ _('Hak Akses') }}">
+          <img src="{{ url_for('static', filename='icons/shield.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Hak Akses') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('manage_users') %}
+        <a href="{{ url_for('admin.users') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'admin.users' else '' }}"
+           data-tooltip="{{ _('Pengguna') }}">
+          <img src="{{ url_for('static', filename='icons/users.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Pengguna') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('manage_categories') %}
+        <a href="{{ url_for('admin.categories') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'admin.categories' else '' }}"
+           data-tooltip="{{ _('Kategori') }}">
+          <img src="{{ url_for('static', filename='icons/tag.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Kategori') }}</span>
+        </a>
+        {% endif %}
+        {% endif %}
+      </nav>
+
+      <!-- Sidebar Mobile Language Switcher (Visible on small screens) -->
+      <div class="sidebar-lang-mobile">
+        {{ lang_switcher(current_locale) }}
+      </div>
+
+      <!-- Sidebar Toggle Collapse (Desktop) -->
+      <button type="button" class="sidebar-toggle-btn" id="sidebarDesktopToggle" aria-label="{{ _('Ciutkan Menu') }}">
+        <img src="{{ url_for('static', filename='icons/panel-left.svg') }}" alt="" style="width: 18px; height: 18px;">
+        <span class="toggle-text">{{ _('Ciutkan Menu') }}</span>
+      </button>
+
+      <!-- Sidebar User Profile Footer -->
+      <div class="sidebar-footer">
+        <a href="{{ url_for('auth.profile') }}" class="sidebar-user-card" title="{{ _('Profil Pengguna') }}">
+          {{ user_avatar(current_user, size='md') }}
+          <div class="user-info-text">
+            <div class="user-name">{{ current_user.full_name }}</div>
+            <div class="user-role-badge">{{ current_user.role | upper }}</div>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      
+      <!-- Sticky App Bar: Navigation & Global Actions Only -->
+      <header class="app-bar">
+        <div class="app-bar-left">
+          <!-- Mobile Menu Trigger (< 1024px) -->
+          <button type="button" class="mobile-menu-btn" id="mobileMenuToggle" aria-label="{{ _('Buka Menu') }}">
+            <img src="{{ url_for('static', filename='icons/menu.svg') }}" alt="" style="width: 24px; height: 24px;">
+          </button>
+
+          <!-- App Brand Capsule for Mobile / Tablet (< 1024px) -->
+          <a href="{{ url_for('documents.dashboard') }}" class="app-bar-brand" title="NetDocVault">
+            <div class="brand-capsule">
+              <img src="{{ url_for('static', filename='img/logo-bnct.png') }}" alt="BNCT" class="brand-logo-img">
+            </div>
+            <span class="app-bar-brand-name">NetDocVault</span>
+          </a>
+        </div>
+
+        <div class="app-bar-right">
+          <!-- Language Switcher Pill (Tablet & Desktop Header, hidden on HP <640px) -->
+          <div class="app-bar-lang-wrapper">
+            {{ lang_switcher(current_locale) }}
+          </div>
+
+          <!-- Dark / Light Mode Toggle Button -->
+          <button type="button" class="btn-icon" id="themeToggleBtn" aria-label="{{ _('Ganti Mode Tema') }}" title="{{ _('Ganti Mode Tema') }}">
+            <img src="{{ url_for('static', filename='icons/moon.svg') }}" alt="" style="width: 18px; height: 18px;">
+          </button>
+
+          <!-- Notification Bell with Red Indicator -->
+          <div class="notif-dropdown-wrapper">
+            <button type="button" class="btn-icon" id="notifBellBtn" aria-label="{{ _('Notifikasi') }}" title="{{ _('Notifikasi') }}">
+              <img src="{{ url_for('static', filename='icons/bell.svg') }}" alt="" style="width: 18px; height: 18px;">
+              <span class="notif-badge-dot"></span>
+            </button>
+            <div class="dropdown-panel" id="notifDropdownPanel">
+              <div class="dropdown-header">
+                <span style="font-weight: 700; font-size: 0.95rem;">{{ _('Notifikasi Aktivitas') }}</span>
+                <span class="chip chip-blue text-xs">{{ _('Terbaru') }}</span>
+              </div>
+              <div class="notif-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow-y: auto;">
+                <div class="text-xs text-muted" style="text-align: center; padding: 16px;">{{ _('Memuat notifikasi...') }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Quick Shortcuts (Visible only > 1024px) -->
+          <div class="desktop-header-shortcuts">
+            <a href="{{ url_for('auth.profile') }}" class="btn-icon" aria-label="{{ _('Pengaturan Profil') }}" title="{{ _('Pengaturan Profil') }}">
+              <img src="{{ url_for('static', filename='icons/settings.svg') }}" alt="" style="width: 18px; height: 18px;">
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-icon" aria-label="{{ _('Keluar') }}" title="{{ _('Keluar dari Sistem') }}"
+               data-confirm="{{ _('Apakah Anda yakin ingin keluar dari sistem NetDocVault?') }}">
+              <img src="{{ url_for('static', filename='icons/log-out.svg') }}" alt="" style="width: 18px; height: 18px;">
+            </a>
+          </div>
+
+          <!-- Profile Avatar Dropdown (Mobile, Tablet, Desktop) -->
+          <div class="profile-dropdown-wrapper">
+            <button type="button" class="profile-menu-btn" id="profileMenuBtn" aria-label="{{ _('Menu Profil') }}" aria-expanded="false" title="{{ current_user.full_name }}">
+              {{ user_avatar(current_user, size='sm') }}
+            </button>
+            <div class="profile-dropdown-panel" id="profileDropdownPanel">
+              <div class="profile-panel-user">
+                {{ user_avatar(current_user, size='md') }}
+                <div class="profile-panel-info">
+                  <div class="profile-panel-name">{{ current_user.full_name }}</div>
+                  <div class="profile-panel-role">{{ current_user.role | upper }}</div>
+                  <div class="profile-panel-username">@{{ current_user.username }}</div>
+                </div>
+              </div>
+              <div class="profile-panel-divider"></div>
+              <!-- Mobile Language Row -->
+              <div class="profile-panel-lang-row">
+                <span class="text-xs text-muted" style="font-weight: 700; text-transform: uppercase;">{{ _('Bahasa') }}</span>
+                {{ lang_switcher(current_locale) }}
+              </div>
+              <div class="profile-panel-divider"></div>
+              <a href="{{ url_for('auth.profile') }}" class="profile-panel-item">
+                <img src="{{ url_for('static', filename='icons/user.svg') }}" alt="" class="panel-item-icon">
+                <span>{{ _('Profil Saya') }}</span>
+              </a>
+              <a href="{{ url_for('auth.change_password') }}" class="profile-panel-item">
+                <img src="{{ url_for('static', filename='icons/shield.svg') }}" alt="" class="panel-item-icon">
+                <span>{{ _('Ganti Kata Sandi') }}</span>
+              </a>
+              <div class="profile-panel-divider"></div>
+              <a href="{{ url_for('auth.logout') }}" class="profile-panel-item text-danger"
+                 data-confirm="{{ _('Apakah Anda yakin ingin keluar dari sistem NetDocVault?') }}">
+                <img src="{{ url_for('static', filename='icons/log-out.svg') }}" alt="" class="panel-item-icon">
+                <span>{{ _('Keluar') }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Server Flash Messages (converted to floating toasts by ui.js) -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="server-flash-msg" data-category="{{ category }}" style="display: none;">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Content Area -->
+      <main class="content-body" id="mainContent">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Mobile Floating Action Button (FAB) for Upload -->
+  {% if current_user.is_authenticated and current_user.has_permission('upload_document') %}
+  <a href="{{ url_for('documents.upload') }}" class="mobile-fab" aria-label="{{ _('Upload Dokumen') }}" title="{{ _('Upload Dokumen Baru') }}">
+    <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 24px; height: 24px; filter: brightness(0) invert(1);">
+  </a>
+  {% endif %}
+
+  <!-- Local Vendor & Custom Scripts -->
+  <script type="application/json" id="i18n-data">{{ i18n_json | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

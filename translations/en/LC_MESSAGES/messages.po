@@ -1,0 +1,1572 @@
+# English translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-20 18:19+0700\n"
+"PO-Revision-Date: 2026-11-20 12:32+0700\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: app.py:43
+msgid "Silakan login terlebih dahulu untuk mengakses sistem."
+msgstr "Please sign in first to access the system."
+
+#: routes/admin.py:66
+msgid "Semua kolom wajib diisi."
+msgstr "All fields are required."
+
+#: routes/admin.py:70
+msgid "Username sudah digunakan. Pilih username lain."
+msgstr "Username is already taken. Choose another username."
+
+#: routes/admin.py:91
+#, python-format
+msgid "Pengguna \"%(username)s\" berhasil didaftarkan."
+msgstr "User \"%(username)s\" successfully registered."
+
+#: routes/admin.py:107
+msgid "Anda tidak dapat menonaktifkan akun yang sedang aktif digunakan."
+msgstr "You cannot deactivate your own currently active account."
+
+#: routes/admin.py:113
+msgid "diaktifkan"
+msgstr "activated"
+
+#: routes/admin.py:113
+msgid "dinonaktifkan"
+msgstr "deactivated"
+
+#: routes/admin.py:118
+#, python-format
+msgid "Pengguna \"%(username)s\" berhasil %(status)s."
+msgstr "User \"%(username)s\" successfully %(status)s."
+
+#: routes/admin.py:141
+#, python-format
+msgid ""
+"Password \"%(username)s\" berhasil direset ke \"password123\" dan wajib "
+"diganti saat login berikutnya."
+msgstr ""
+"Password for \"%(username)s\" successfully reset to \"password123\" and "
+"must be changed on next sign-in."
+
+#: routes/admin.py:162
+msgid "Nama kategori wajib diisi."
+msgstr "Category name is required."
+
+#: routes/admin.py:166
+msgid "Kategori tersebut sudah terdaftar."
+msgstr "That category already exists."
+
+#: routes/admin.py:177
+#, python-format
+msgid "Kategori \"%(name)s\" berhasil ditambahkan."
+msgstr "Category \"%(name)s\" successfully added."
+
+#: routes/admin.py:191
+#, python-format
+msgid ""
+"Kategori \"%(name)s\" tidak dapat dihapus karena masih menampung "
+"%(count)d dokumen aktif."
+msgstr ""
+"Category \"%(name)s\" cannot be deleted because it still contains "
+"%(count)d active documents."
+
+#: routes/admin.py:202
+#, python-format
+msgid "Kategori \"%(name)s\" berhasil dihapus."
+msgstr "Category \"%(name)s\" successfully deleted."
+
+#: routes/auth.py:28
+msgid "Akun Anda telah dinonaktifkan. Hubungi administrator."
+msgstr "Your account has been deactivated. Please contact the administrator."
+
+#: routes/auth.py:39
+msgid "Anda harus mengganti password default sebelum melanjutkan."
+msgstr "You must change the default password before continuing."
+
+#: routes/auth.py:55
+msgid "Username atau password tidak sesuai."
+msgstr "Invalid username or password."
+
+#: routes/auth.py:65
+msgid "Anda telah berhasil keluar dari sistem."
+msgstr "You have successfully signed out."
+
+#: routes/auth.py:78
+msgid "Password saat ini salah."
+msgstr "Current password is incorrect."
+
+#: routes/auth.py:80 routes/auth.py:122
+msgid "Password baru minimal 6 karakter."
+msgstr "New password must be at least 6 characters."
+
+#: routes/auth.py:82
+msgid "Konfirmasi password tidak cocok."
+msgstr "Password confirmation does not match."
+
+#: routes/auth.py:90
+msgid "Password Anda berhasil diganti."
+msgstr "Your password has been changed successfully."
+
+#: routes/auth.py:119
+msgid "Password saat ini salah untuk melakukan pergantian password."
+msgstr "Current password is incorrect for password change."
+
+#: routes/auth.py:125
+msgid "Konfirmasi password baru tidak cocok."
+msgstr "New password confirmation does not match."
+
+#: routes/auth.py:133
+msgid "Profil berhasil diperbarui."
+msgstr "Profile updated successfully."
+
+#: routes/auth.py:149
+msgid "Silakan pilih berkas gambar foto profil."
+msgstr "Please select a profile photo image file."
+
+#: routes/auth.py:154
+msgid "Format foto profil harus JPG, PNG, atau WEBP."
+msgstr "Profile photo format must be JPG, PNG, or WEBP."
+
+#: routes/auth.py:162
+msgid "Foto profil berhasil diperbarui."
+msgstr "Profile photo updated successfully."
+
+#: routes/auth.py:164
+#, python-format
+msgid "Gagal memproses foto: %(error)s"
+msgstr "Failed to process photo: %(error)s"
+
+#: routes/documents.py:44
+msgid "vs minggu lalu"
+msgstr "vs last week"
+
+#: routes/documents.py:46
+msgid "+100% vs minggu lalu"
+msgstr "+100% vs last week"
+
+#: routes/documents.py:46
+msgid "Stabil vs minggu lalu"
+msgstr "Stable vs last week"
+
+#: routes/documents.py:151
+msgid "Judul dokumen wajib diisi."
+msgstr "Document title is required."
+
+#: routes/documents.py:155
+msgid "Kategori tidak valid atau Anda tidak memiliki akses."
+msgstr "Invalid category or you do not have permission."
+
+#: routes/documents.py:159
+msgid "Berkas dokumen wajib dipilih."
+msgstr "Document file must be selected."
+
+#: routes/documents.py:163
+msgid "Tipe file tidak diizinkan. Periksa ekstensi file."
+msgstr "File type not allowed. Please check the file extension."
+
+#: routes/documents.py:167
+msgid "Konten file tidak sesuai dengan ekstensinya (verifikasi signature gagal)."
+msgstr "File content does not match its extension (signature verification failed)."
+
+#: routes/documents.py:188
+#, python-format
+msgid "Dokumen \"%(title)s\" berhasil diunggah."
+msgstr "Document \"%(title)s\" uploaded successfully."
+
+#: routes/documents.py:237
+msgid "Berkas file baru wajib dipilih."
+msgstr "New file must be selected."
+
+#: routes/documents.py:241
+msgid "Tipe file tidak diizinkan."
+msgstr "File type not allowed."
+
+#: routes/documents.py:245
+msgid "Konten file tidak valid atau rusak."
+msgstr "File content is invalid or corrupted."
+
+#: routes/documents.py:249
+msgid "Catatan perubahan wajib diisi untuk setiap pembaruan versi."
+msgstr "Change note is required for each version update."
+
+#: routes/documents.py:260
+#, python-format
+msgid "Dokumen berhasil diperbarui ke versi %(ver)s."
+msgstr "Document updated successfully to version %(ver)s."
+
+#: routes/documents.py:314
+#, python-format
+msgid "Dokumen \"%(title)s\" berhasil dihapus."
+msgstr "Document \"%(title)s\" deleted successfully."
+
+#: routes/documents.py:403
+#, python-format
+msgid ""
+"Berhasil melakukan rollback ke versi %(target)s (tercatat sebagai versi "
+"%(new)s)."
+msgstr ""
+"Successfully rolled back to version %(target)s (recorded as version "
+"%(new)s)."
+
+#: templates/_macros.html:106
+msgid "Tidak ada deskripsi singkat untuk dokumen ini."
+msgstr "No short description for this document."
+
+#: templates/_macros.html:112
+msgid "Terakhir diupdate"
+msgstr "Last updated"
+
+#: templates/_macros.html:132 templates/documents/list.html:102
+msgid "Versi"
+msgstr "Version"
+
+#: templates/_macros.html:144
+msgid "Sebelumnya"
+msgstr "Previous"
+
+#: templates/_macros.html:162
+msgid "Berikutnya"
+msgstr "Next"
+
+#: templates/base.html:57 templates/base.html:59 templates/dashboard.html:8
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: templates/admin/audit_log.html:175 templates/base.html:66
+#: templates/base.html:68 templates/dashboard.html:338
+#: templates/documents/list.html:17
+msgid "Dokumen"
+msgstr "Documents"
+
+#: templates/base.html:75 templates/base.html:77 templates/base.html:264
+#: templates/documents/list.html:12 templates/documents/upload.html:15
+msgid "Upload Dokumen"
+msgstr "Upload Document"
+
+#: templates/base.html:84 templates/base.html:86
+msgid "Riwayat"
+msgstr "History"
+
+#: templates/base.html:92
+msgid "PENGATURAN"
+msgstr "SETTINGS"
+
+#: templates/admin/permissions.html:8 templates/base.html:97
+#: templates/base.html:99
+msgid "Hak Akses"
+msgstr "Access Control"
+
+#: templates/admin/audit_log.html:78 templates/admin/audit_log.html:143
+#: templates/admin/audit_log.html:156 templates/admin/permissions.html:172
+#: templates/admin/permissions.html:180 templates/admin/users.html:15
+#: templates/admin/users.html:68 templates/admin/users.html:78
+#: templates/base.html:106 templates/base.html:108
+msgid "Pengguna"
+msgstr "Users"
+
+#: templates/admin/categories.html:15 templates/base.html:115
+#: templates/base.html:117 templates/documents/detail.html:76
+#: templates/documents/list.html:78 templates/documents/list.html:99
+msgid "Kategori"
+msgstr "Categories"
+
+#: templates/base.html:129 templates/base.html:131
+msgid "Ciutkan Menu"
+msgstr "Collapse Menu"
+
+#: templates/base.html:136 templates/profile.html:8
+msgid "Profil Pengguna"
+msgstr "User Profile"
+
+#: templates/base.html:153
+msgid "Buka Menu"
+msgstr "Open Menu"
+
+#: templates/base.html:173
+msgid "Ganti Mode Tema"
+msgstr "Toggle Theme Mode"
+
+#: templates/base.html:179
+msgid "Notifikasi"
+msgstr "Notifications"
+
+#: templates/base.html:185
+msgid "Notifikasi Aktivitas"
+msgstr "Activity Notifications"
+
+#: templates/base.html:186
+msgid "Terbaru"
+msgstr "Recent"
+
+#: templates/base.html:189
+msgid "Memuat notifikasi..."
+msgstr "Loading notifications..."
+
+#: templates/base.html:196
+msgid "Pengaturan Profil"
+msgstr "Profile Settings"
+
+#: templates/base.html:199 templates/base.html:238
+msgid "Keluar"
+msgstr "Sign Out"
+
+#: templates/base.html:199
+msgid "Keluar dari Sistem"
+msgstr "Sign Out of System"
+
+#: templates/base.html:200 templates/base.html:236
+msgid "Apakah Anda yakin ingin keluar dari sistem NetDocVault?"
+msgstr "Are you sure you want to sign out of NetDocVault?"
+
+#: templates/base.html:207
+msgid "Menu Profil"
+msgstr "Profile Menu"
+
+#: templates/base.html:222
+msgid "Bahasa"
+msgstr "Language"
+
+#: templates/base.html:228
+msgid "Profil Saya"
+msgstr "My Profile"
+
+#: templates/auth/change_password.html:15 templates/base.html:232
+msgid "Ganti Kata Sandi"
+msgstr "Change Password"
+
+#: templates/base.html:264 templates/dashboard.html:216
+#: templates/documents/list.html:10 templates/documents/upload.html:15
+msgid "Upload Dokumen Baru"
+msgstr "Upload New Document"
+
+#: templates/dashboard.html:4
+msgid "Dashboard - NetDocVault"
+msgstr "Dashboard - NetDocVault"
+
+#: templates/dashboard.html:8
+msgid "Sistem Rekap Dokumen & Konfigurasi Jaringan BNCT"
+msgstr "BNCT Network Configuration & Document Summary System"
+
+#: templates/dashboard.html:14
+msgid "Cari judul dokumen, nomor SOP, atau konfigurasi..."
+msgstr "Search document title, SOP number, or configuration..."
+
+#: templates/dashboard.html:14 templates/documents/list.html:23
+msgid "Cari dokumen..."
+msgstr "Search documents..."
+
+#: templates/dashboard.html:20 templates/documents/list.html:29
+msgid "Semua Kategori"
+msgstr "All Categories"
+
+#: templates/dashboard.html:29
+msgid "Cari Dokumen"
+msgstr "Search Documents"
+
+#: templates/dashboard.html:36
+msgid "Total Dokumen"
+msgstr "Total Documents"
+
+#: templates/dashboard.html:36
+#, python-format
+msgid "+100%% total data"
+msgstr "+100%% total data"
+
+#: templates/dashboard.html:37
+msgid "Total Versi"
+msgstr "Total Versions"
+
+#: templates/dashboard.html:37
+msgid "Seluruh iterasi"
+msgstr "All iterations"
+
+#: templates/dashboard.html:38
+msgid "Update 7 Hari Terakhir"
+msgstr "Updates (Last 7 Days)"
+
+#: templates/dashboard.html:44
+msgid "Kesehatan Dokumen"
+msgstr "Document Freshness"
+
+#: templates/dashboard.html:46
+msgid "Diperbarui < 90 hari"
+msgstr "Updated < 90 days ago"
+
+#: templates/dashboard.html:81
+msgid "Aktivitas Pembaruan"
+msgstr "Update Activity"
+
+#: templates/dashboard.html:82
+msgid "Statistik dokumen yang diunggah dan diupdate"
+msgstr "Statistics of documents uploaded and updated"
+
+#: templates/dashboard.html:86
+msgid "7 Hari"
+msgstr "7 Days"
+
+#: templates/dashboard.html:87
+msgid "30 Hari"
+msgstr "30 Days"
+
+#: templates/dashboard.html:88
+msgid "90 Hari"
+msgstr "90 Days"
+
+#: templates/dashboard.html:91
+msgid "Ekspor Data ke CSV"
+msgstr "Export Data to CSV"
+
+#: templates/dashboard.html:107
+msgid "Matriks Aktivitas Mingguan (Jam &times; Hari)"
+msgstr "Weekly Activity Matrix (Hour &times; Day)"
+
+#: templates/dashboard.html:108
+msgid "Intensitas aktivitas per jam"
+msgstr "Hourly activity intensity"
+
+#: templates/dashboard.html:108
+msgid "Minggu Ini"
+msgstr "This Week"
+
+#: templates/dashboard.html:185 templates/dashboard.html:379
+msgid "Hari Ini"
+msgstr "Today"
+
+#: templates/dashboard.html:195
+msgid "update"
+msgstr "update"
+
+#: templates/dashboard.html:214
+msgid "Aksi Cepat"
+msgstr "Quick Actions"
+
+#: templates/dashboard.html:218
+msgid ""
+"Tambahkan SOP, runbook, atau konfigurasi switch/router terbaru ke dalam "
+"sistem vault."
+msgstr ""
+"Add the latest SOP, runbook, or switch/router configuration to the vault "
+"system."
+
+#: templates/dashboard.html:223
+msgid "Buka Form Upload"
+msgstr "Open Upload Form"
+
+#: templates/dashboard.html:231
+msgid "Kontributor Teratas"
+msgstr "Top Contributors"
+
+#: templates/dashboard.html:232
+msgid "Upload & Update"
+msgstr "Upload & Update"
+
+#: templates/dashboard.html:246
+msgid "Tindakan"
+msgstr "Action"
+
+#: templates/dashboard.html:251
+msgid "Belum ada data kontributor."
+msgstr "No contributor data yet."
+
+#: templates/dashboard.html:258
+msgid "Catatan Perubahan Terbaru"
+msgstr "Recent Change Notes"
+
+#: templates/dashboard.html:259
+msgid "Lihat Semua &rarr;"
+msgstr "View All &rarr;"
+
+#: templates/dashboard.html:283
+msgid "Belum ada riwayat catatan perubahan."
+msgstr "No change note history yet."
+
+#: templates/dashboard.html:297
+msgid "Status Keamanan & Dokumen Usang"
+msgstr "Security Status & Stale Documents"
+
+#: templates/dashboard.html:299
+msgid "Akses Khusus Administrator (IT Lead)"
+msgstr "Exclusive Administrator Access (IT Lead)"
+
+#: templates/dashboard.html:306
+msgid "Percobaan Login (7 Hari Terakhir)"
+msgstr "Sign-in Attempts (Last 7 Days)"
+
+#: templates/dashboard.html:310
+msgid "Sukses"
+msgstr "Success"
+
+#: templates/dashboard.html:316
+msgid "Gagal"
+msgstr "Failed"
+
+#: templates/dashboard.html:324
+msgid "⚠️ Terdapat percobaan login gagal tercatat dalam log audit."
+msgstr "⚠️ Failed sign-in attempts detected in audit log."
+
+#: templates/dashboard.html:326
+msgid "✅ Seluruh autentikasi normal dan aman."
+msgstr "✅ All authentications normal and secure."
+
+#: templates/dashboard.html:335
+msgid "Dokumen Perlu Review (> 90 Hari Belum Diupdate)"
+msgstr "Documents Needing Review (> 90 Days Unmodified)"
+
+#: templates/dashboard.html:352
+msgid "Diperbarui"
+msgstr "Updated"
+
+#: templates/dashboard.html:354
+msgid "Dibuat"
+msgstr "Created"
+
+#: templates/dashboard.html:359 templates/documents/list.html:109
+msgid "Update"
+msgstr "Update"
+
+#: templates/dashboard.html:366
+msgid "Semua dokumen aktif telah diperbarui dalam 90 hari terakhir."
+msgstr "All active documents have been updated within the last 90 days."
+
+#: templates/dashboard.html:380
+msgid "Aktivitas Vault"
+msgstr "Vault Activity"
+
+#: templates/admin/audit_log.html:161 templates/dashboard.html:388
+msgid "Sistem"
+msgstr "System"
+
+#: templates/dashboard.html:393
+msgid "Lihat Semua Dokumen &rarr;"
+msgstr "View All Documents &rarr;"
+
+#: templates/profile.html:4
+msgid "Profil Saya - NetDocVault"
+msgstr "My Profile - NetDocVault"
+
+#: templates/profile.html:8
+msgid "Kelola informasi akun, foto profil, dan preferensi tampilan Anda"
+msgstr "Manage your account information, profile photo, and display preferences"
+
+#: templates/profile.html:8
+msgid "Profil"
+msgstr "Profile"
+
+#: templates/profile.html:27
+msgid "Ubah Foto Profil"
+msgstr "Change Profile Photo"
+
+#: templates/profile.html:50
+msgid "Bergabung:"
+msgstr "Joined:"
+
+#: templates/profile.html:63
+msgid "Pengaturan Akun & Keamanan"
+msgstr "Account & Security Settings"
+
+#: templates/profile.html:64
+msgid "Perbarui data profil, preferensi tampilan, atau kata sandi"
+msgstr "Update profile data, display preferences, or password"
+
+#: templates/admin/users.html:34 templates/profile.html:71
+msgid "Nama Lengkap *"
+msgstr "Full Name *"
+
+#: templates/profile.html:77
+msgid "Bahasa / Language"
+msgstr "Language / Bahasa"
+
+#: templates/profile.html:85
+msgid "Preferensi Tema Tampilan"
+msgstr "Theme Preferences"
+
+#: templates/profile.html:87
+msgid "Ikuti Sistem (Otomatis)"
+msgstr "Follow System (Auto)"
+
+#: templates/profile.html:88
+msgid "Mode Terang"
+msgstr "Light Mode"
+
+#: templates/profile.html:89
+msgid "Mode Gelap"
+msgstr "Dark Mode"
+
+#: templates/profile.html:94
+msgid "Ubah Kata Sandi"
+msgstr "Change Password"
+
+#: templates/profile.html:95
+msgid "Kosongkan bagian ini jika tidak ingin mengubah kata sandi"
+msgstr "Leave blank if you do not wish to change password"
+
+#: templates/profile.html:99
+msgid "Password Saat Ini"
+msgstr "Current Password"
+
+#: templates/profile.html:101
+msgid "Masukkan password lama untuk verifikasi"
+msgstr "Enter current password for verification"
+
+#: templates/profile.html:105
+msgid "Password Baru"
+msgstr "New Password"
+
+#: templates/profile.html:107
+msgid "Minimal 6 karakter kombinasi huruf dan angka"
+msgstr "At least 6 characters with letters and numbers"
+
+#: templates/profile.html:115
+msgid "Konfirmasi Password Baru"
+msgstr "Confirm New Password"
+
+#: templates/profile.html:117
+msgid "Ulangi password baru"
+msgstr "Repeat new password"
+
+#: templates/profile.html:122
+msgid "Simpan Perubahan Profil"
+msgstr "Save Profile Changes"
+
+#: templates/admin/audit_log.html:4
+msgid "Riwayat Aktivitas & Audit Log - NetDocVault"
+msgstr "Activity History & Audit Log - NetDocVault"
+
+#: templates/admin/audit_log.html:11
+msgid "Unduh data audit terfilter ke file CSV"
+msgstr "Download filtered audit data as CSV file"
+
+#: templates/admin/audit_log.html:13
+msgid "Ekspor CSV"
+msgstr "Export CSV"
+
+#: templates/admin/audit_log.html:18
+msgid "Riwayat Aktivitas (Audit Log)"
+msgstr "Activity History (Audit Log)"
+
+#: templates/admin/audit_log.html:18
+msgid "Rekap jejak audit keamanan seluruh aktivitas di NetDocVault"
+msgstr "Complete security audit trail of all activities in NetDocVault"
+
+#: templates/admin/audit_log.html:18
+msgid "Audit Log"
+msgstr "Audit Log"
+
+#: templates/admin/audit_log.html:23
+msgid "Total Aktivitas Tercatat"
+msgstr "Total Recorded Activities"
+
+#: templates/admin/audit_log.html:25
+msgid "Rekap sejak sistem berjalan"
+msgstr "Summary since system launch"
+
+#: templates/admin/audit_log.html:29
+msgid "Pengguna Paling Aktif"
+msgstr "Most Active User"
+
+#: templates/admin/audit_log.html:35
+msgid "log tindakan"
+msgstr "action logs"
+
+#: templates/admin/audit_log.html:37 templates/admin/audit_log.html:51
+msgid "Belum ada aktivitas"
+msgstr "No activities recorded yet"
+
+#: templates/admin/audit_log.html:43
+msgid "Tindakan Terbanyak"
+msgstr "Most Frequent Action"
+
+#: templates/admin/audit_log.html:49
+msgid "kali dieksekusi"
+msgstr "times executed"
+
+#: templates/admin/audit_log.html:63
+msgid "Filter Log"
+msgstr "Filter Logs"
+
+#: templates/admin/audit_log.html:70 templates/admin/audit_log.html:128
+#: templates/admin/users.html:129 templates/documents/list.html:47
+msgid "Reset"
+msgstr "Reset"
+
+#: templates/admin/audit_log.html:80
+msgid "Semua Pengguna"
+msgstr "All Users"
+
+#: templates/admin/audit_log.html:91 templates/admin/audit_log.html:144
+#: templates/admin/audit_log.html:164 templates/admin/categories.html:45
+#: templates/admin/categories.html:61 templates/admin/users.html:72
+#: templates/admin/users.html:104 templates/documents/list.html:82
+#: templates/documents/list.html:125
+msgid "Aksi"
+msgstr "Actions"
+
+#: templates/admin/audit_log.html:93
+msgid "Semua Tindakan"
+msgstr "All Actions"
+
+#: templates/admin/audit_log.html:109
+msgid "Dari Tanggal"
+msgstr "From Date"
+
+#: templates/admin/audit_log.html:115
+msgid "Sampai Tanggal"
+msgstr "To Date"
+
+#: templates/admin/audit_log.html:123 templates/documents/list.html:42
+msgid "Filter"
+msgstr "Filter"
+
+#: templates/admin/audit_log.html:142
+msgid "Waktu (UTC+7)"
+msgstr "Time (UTC+7)"
+
+#: templates/admin/audit_log.html:145
+msgid "Dokumen / Objek"
+msgstr "Document / Object"
+
+#: templates/admin/audit_log.html:146
+msgid "Rincian Keterangan"
+msgstr "Detailed Description"
+
+#: templates/admin/audit_log.html:153
+msgid "Waktu"
+msgstr "Time"
+
+#: templates/admin/audit_log.html:187
+msgid "Rincian"
+msgstr "Details"
+
+#: templates/admin/audit_log.html:203
+msgid "Tidak ada log riwayat yang sesuai dengan kriteria filter."
+msgstr "No audit log records match the filter criteria."
+
+#: templates/admin/categories.html:4
+msgid "Manajemen Kategori - NetDocVault"
+msgstr "Category Management - NetDocVault"
+
+#: templates/admin/categories.html:11
+msgid "Tambah Kategori"
+msgstr "Add Category"
+
+#: templates/admin/categories.html:15
+msgid "Kategori Dokumen"
+msgstr "Document Categories"
+
+#: templates/admin/categories.html:15
+msgid "Pengelompokan dokumen dan konfigurasi jaringan"
+msgstr "Classification of network documents and configurations"
+
+#: templates/admin/categories.html:19
+msgid "Tambah Kategori Baru"
+msgstr "Add New Category"
+
+#: templates/admin/categories.html:25
+msgid "Nama Kategori *"
+msgstr "Category Name *"
+
+#: templates/admin/categories.html:26
+msgid "Contoh: Firewall Rules, VPN Config"
+msgstr "Example: Firewall Rules, VPN Config"
+
+#: templates/admin/categories.html:30 templates/admin/users.html:53
+#: templates/documents/update_version.html:60
+#: templates/documents/upload.html:58
+msgid "Batal"
+msgstr "Cancel"
+
+#: templates/admin/categories.html:31
+msgid "Simpan"
+msgstr "Save"
+
+#: templates/admin/categories.html:43 templates/admin/categories.html:53
+msgid "Nama Kategori"
+msgstr "Category Name"
+
+#: templates/admin/categories.html:44
+msgid "Jumlah Dokumen Aktif"
+msgstr "Active Documents Count"
+
+#: templates/admin/categories.html:56
+msgid "Jumlah Dokumen"
+msgstr "Document Count"
+
+#: templates/admin/categories.html:58
+#, python-format
+msgid "%(num)d dokumen"
+msgid_plural "%(num)d dokumen"
+msgstr[0] "%(num)d document"
+msgstr[1] "%(num)d documents"
+
+#: templates/admin/categories.html:63
+msgid "Apakah Anda yakin ingin menghapus kategori ini?"
+msgstr "Are you sure you want to delete this category?"
+
+#: templates/admin/categories.html:67
+msgid "Tidak dapat dihapus karena masih menampung dokumen aktif"
+msgstr "Cannot be deleted because it still contains active documents"
+
+#: templates/admin/categories.html:69 templates/documents/detail.html:35
+msgid "Hapus"
+msgstr "Delete"
+
+#: templates/admin/permissions.html:4
+msgid "Hak Akses & Permission Matrix - NetDocVault"
+msgstr "Access Control & Permission Matrix - NetDocVault"
+
+#: templates/admin/permissions.html:8
+msgid "Hak Akses & Matriks Izin"
+msgstr "Access Control & Permission Matrix"
+
+#: templates/admin/permissions.html:8
+msgid "Pengaturan hak akses berbasis peran (RBAC) dan izin operasional sistem"
+msgstr ""
+"Role-Based Access Control (RBAC) settings and system operational "
+"permissions"
+
+#: templates/admin/permissions.html:17
+msgid "Kode Izin & Nama"
+msgstr "Permission Code & Name"
+
+#: templates/admin/permissions.html:18
+msgid "Deskripsi Fungsi"
+msgstr "Function Description"
+
+#: templates/admin/permissions.html:19
+msgid "User (Staf)"
+msgstr "User (Staff)"
+
+#: templates/admin/permissions.html:20
+msgid "Admin (IT Lead)"
+msgstr "Admin (IT Lead)"
+
+#: templates/admin/permissions.html:27
+msgid "Nama Izin"
+msgstr "Permission Name"
+
+#: templates/admin/permissions.html:31 templates/documents/detail.html:105
+msgid "Deskripsi"
+msgstr "Description"
+
+#: templates/admin/permissions.html:68
+msgid "Peran Staf (User)"
+msgstr "Staff Role (User)"
+
+#: templates/admin/permissions.html:71
+msgid "Peran Admin (IT Lead)"
+msgstr "Admin Role (IT Lead)"
+
+#: templates/admin/permissions.html:129
+msgid "Override Izin Khusus Pengguna"
+msgstr "Custom User Permission Overrides"
+
+#: templates/admin/permissions.html:130
+msgid "Terapkan izin atau pemblokiran khusus di luar peran standar"
+msgstr "Apply custom permissions or blocks beyond standard roles"
+
+#: templates/admin/permissions.html:135
+msgid "Pilih Pengguna:"
+msgstr "Select User:"
+
+#: templates/admin/permissions.html:144
+msgid "Pilih Izin:"
+msgstr "Select Permission:"
+
+#: templates/admin/permissions.html:153
+msgid "Status Override:"
+msgstr "Override Status:"
+
+#: templates/admin/permissions.html:155
+msgid "Izinkan (Allow)"
+msgstr "Allow"
+
+#: templates/admin/permissions.html:156
+msgid "Tolak (Deny)"
+msgstr "Deny"
+
+#: templates/admin/permissions.html:157
+msgid "Reset (Ikuti Role)"
+msgstr "Reset (Inherit Role)"
+
+#: templates/admin/permissions.html:162
+msgid "Simpan Override"
+msgstr "Save Override"
+
+#: templates/admin/permissions.html:173 templates/admin/permissions.html:181
+msgid "Izin"
+msgstr "Permissions"
+
+#: templates/admin/permissions.html:174
+msgid "Status Override"
+msgstr "Override Status"
+
+#: templates/admin/permissions.html:182 templates/admin/users.html:70
+#: templates/admin/users.html:94
+msgid "Status"
+msgstr "Status"
+
+#: templates/admin/permissions.html:195
+msgid ""
+"Belum ada override izin pengguna yang aktif (seluruh pengguna mengikuti "
+"peran bawaan)."
+msgstr "No active user permission overrides (all users follow default roles)."
+
+#: templates/admin/users.html:4
+msgid "Manajemen Pengguna - NetDocVault"
+msgstr "User Management - NetDocVault"
+
+#: templates/admin/users.html:11
+msgid "Tambah Pengguna"
+msgstr "Add User"
+
+#: templates/admin/users.html:15
+msgid "Manajemen Pengguna"
+msgstr "User Management"
+
+#: templates/admin/users.html:15
+msgid "Daftar Pengguna Sistem - Kelola akun, peran, dan status akses staf IT BNCT"
+msgstr ""
+"System Users List - Manage IT BNCT staff accounts, roles, and access "
+"status"
+
+#: templates/admin/users.html:20
+msgid "Daftarkan Akun Pengguna Baru"
+msgstr "Register New User Account"
+
+#: templates/admin/users.html:21
+msgid "Akun baru akan diwajibkan mengganti password saat pertama kali login"
+msgstr "New accounts will be required to change password on first sign-in"
+
+#: templates/admin/users.html:29
+msgid "Username *"
+msgstr "Username *"
+
+#: templates/admin/users.html:30
+msgid "Contoh: ahmad.fauzi"
+msgstr "Example: ahmad.fauzi"
+
+#: templates/admin/users.html:35
+msgid "Contoh: Ahmad Fauzi"
+msgstr "Example: Ahmad Fauzi"
+
+#: templates/admin/users.html:39
+msgid "Password Sementara *"
+msgstr "Temporary Password *"
+
+#: templates/admin/users.html:40 templates/auth/change_password.html:36
+msgid "Minimal 6 karakter"
+msgstr "At least 6 characters"
+
+#: templates/admin/users.html:44
+msgid "Peran (Role) *"
+msgstr "Role *"
+
+#: templates/admin/users.html:46
+msgid "User (Staf Operasional)"
+msgstr "User (Operational Staff)"
+
+#: templates/admin/users.html:47
+msgid "Administrator (IT Lead / Full Access)"
+msgstr "Administrator (IT Lead / Full Access)"
+
+#: templates/admin/users.html:54
+msgid "Simpan Pengguna"
+msgstr "Save User"
+
+#: templates/admin/users.html:62
+msgid "Daftar Pengguna Sistem"
+msgstr "System User List"
+
+#: templates/admin/users.html:69 templates/admin/users.html:87
+msgid "Peran"
+msgstr "Role"
+
+#: templates/admin/users.html:71
+msgid "Tanggal Bergabung"
+msgstr "Date Joined"
+
+#: templates/admin/users.html:96
+msgid "Aktif"
+msgstr "Active"
+
+#: templates/admin/users.html:98
+msgid "Nonaktif"
+msgstr "Inactive"
+
+#: templates/admin/users.html:101
+msgid "Bergabung"
+msgstr "Joined"
+
+#: templates/admin/users.html:109
+#, python-format
+msgid "Apakah Anda yakin ingin mengubah status akun %(user)s?"
+msgstr "Are you sure you want to change the status of account %(user)s?"
+
+#: templates/admin/users.html:113
+msgid "Nonaktifkan Pengguna"
+msgstr "Deactivate User"
+
+#: templates/admin/users.html:114
+msgid "Nonaktifkan"
+msgstr "Deactivate"
+
+#: templates/admin/users.html:117
+msgid "Aktifkan Pengguna"
+msgstr "Activate User"
+
+#: templates/admin/users.html:118
+msgid "Aktifkan"
+msgstr "Activate"
+
+#: templates/admin/users.html:125
+#, python-format
+msgid ""
+"Reset password akun %(user)s ke default dan paksa ubah pada saat login "
+"berikutnya?"
+msgstr ""
+"Reset password for account %(user)s to default and force change on next "
+"sign-in?"
+
+#: templates/admin/users.html:127
+msgid "Reset Password"
+msgstr "Reset Password"
+
+#: templates/admin/users.html:134
+msgid "Akun Anda Sendiri"
+msgstr "Your Own Account"
+
+#: templates/auth/change_password.html:4
+msgid "Ganti Kata Sandi - NetDocVault"
+msgstr "Change Password - NetDocVault"
+
+#: templates/auth/change_password.html:11
+#: templates/documents/update_version.html:11
+msgid "Kembali"
+msgstr "Back"
+
+#: templates/auth/change_password.html:15
+msgid ""
+"Amankan akun Anda dengan menggunakan kombinasi kata sandi yang kuat dan "
+"unik"
+msgstr "Secure your account using a strong and unique password combination"
+
+#: templates/auth/change_password.html:15
+msgid "Ganti Password"
+msgstr "Change Password"
+
+#: templates/auth/change_password.html:20
+msgid "Wajib Ganti Password Awal"
+msgstr "Mandatory Initial Password Change"
+
+#: templates/auth/change_password.html:28
+msgid "Password Saat Ini *"
+msgstr "Current Password *"
+
+#: templates/auth/change_password.html:30
+msgid "Masukkan password saat ini"
+msgstr "Enter current password"
+
+#: templates/auth/change_password.html:34
+msgid "Password Baru *"
+msgstr "New Password *"
+
+#: templates/auth/change_password.html:40
+msgid ""
+"Gunakan minimal 6 karakter kombinasi huruf besar, kecil, angka, atau "
+"simbol."
+msgstr ""
+"Use at least 6 characters with a mix of uppercase, lowercase, numbers, or"
+" symbols."
+
+#: templates/auth/change_password.html:44
+msgid "Konfirmasi Password Baru *"
+msgstr "Confirm New Password *"
+
+#: templates/auth/change_password.html:46
+msgid "Ketik ulang password baru"
+msgstr "Retype new password"
+
+#: templates/auth/change_password.html:51
+msgid "Simpan Password Baru"
+msgstr "Save New Password"
+
+#: templates/auth/login.html:6
+msgid "Login - NetDocVault BNCT"
+msgstr "Sign In - NetDocVault BNCT"
+
+#: templates/auth/login.html:73
+msgid "PT Belawan New Container Terminal &middot; Divisi IT"
+msgstr "PT Belawan New Container Terminal &middot; IT Division"
+
+#: templates/auth/login.html:92
+msgid "Username"
+msgstr "Username"
+
+#: templates/auth/login.html:94
+msgid "Masukkan username Anda"
+msgstr "Enter your username"
+
+#: templates/auth/login.html:98
+msgid "Password"
+msgstr "Password"
+
+#: templates/auth/login.html:100
+msgid "Masukkan kata sandi"
+msgstr "Enter password"
+
+#: templates/auth/login.html:104
+msgid "Masuk ke Vault"
+msgstr "Sign In to Vault"
+
+#: templates/auth/login.html:109
+msgid "Sistem Dokumentasi Internal Terenkripsi &middot; Akses Jaringan Lokal"
+msgstr "Encrypted Internal Documentation System &middot; Local Network Access"
+
+#: templates/documents/detail.html:12 templates/documents/update_version.html:4
+#: templates/documents/update_version.html:25
+msgid "Update Versi"
+msgstr "Update Version"
+
+#: templates/documents/detail.html:19
+msgid "Bandingkan Versi (Diff)"
+msgstr "Compare Versions (Diff)"
+
+#: templates/documents/detail.html:26
+msgid "Download Terkini"
+msgstr "Download Current"
+
+#: templates/documents/detail.html:31
+msgid "Apakah Anda yakin ingin menghapus dokumen ini?"
+msgstr "Are you sure you want to delete this document?"
+
+#: templates/documents/detail.html:45
+msgid "Terkini"
+msgstr "Current"
+
+#: templates/documents/detail.html:57
+msgid "Informasi Dokumen"
+msgstr "Document Information"
+
+#: templates/documents/detail.html:61
+msgid "Dibuat Oleh"
+msgstr "Created By"
+
+#: templates/documents/detail.html:69
+msgid "Tanggal Dibuat"
+msgstr "Date Created"
+
+#: templates/documents/detail.html:84
+msgid "Ukuran Berkas"
+msgstr "File Size"
+
+#: templates/documents/detail.html:91
+msgid "Checksum SHA-256"
+msgstr "SHA-256 Checksum"
+
+#: templates/documents/detail.html:117
+msgid "Riwayat Versi"
+msgstr "Version History"
+
+#: templates/documents/detail.html:118
+msgid "Seluruh iterasi pembaruan file dan catatan perubahan"
+msgstr "All file update iterations and change logs"
+
+#: templates/documents/detail.html:120
+#, python-format
+msgid "%(num)d versi terdaftar"
+msgid_plural "%(num)d versi terdaftar"
+msgstr[0] "%(num)d registered version"
+msgstr[1] "%(num)d registered versions"
+
+#: templates/documents/detail.html:135 templates/documents/list.html:79
+msgid "Versi Terkini"
+msgstr "Latest Version"
+
+#: templates/documents/detail.html:138
+msgid "oleh"
+msgstr "by"
+
+#: templates/documents/detail.html:161
+msgid "Download Versi Ini"
+msgstr "Download This Version"
+
+#: templates/documents/detail.html:163 templates/documents/list.html:131
+msgid "Download"
+msgstr "Download"
+
+#: templates/documents/detail.html:171
+#, python-format
+msgid ""
+"Apakah Anda yakin ingin melakukan rollback ke versi %(ver)s? Tindakan ini"
+" akan membuat versi baru bernomor v%(next_ver)s."
+msgstr ""
+"Are you sure you want to rollback to version %(ver)s? This action will "
+"generate a new version numbered v%(next_ver)s."
+
+#: templates/documents/detail.html:173
+msgid "Rollback ke Versi Ini"
+msgstr "Rollback to This Version"
+
+#: templates/documents/detail.html:175
+msgid "Rollback"
+msgstr "Rollback"
+
+#: templates/documents/detail.html:185
+msgid "Belum ada versi dokumen yang tersimpan."
+msgstr "No document versions saved yet."
+
+#: templates/documents/diff.html:4 templates/documents/diff.html:15
+msgid "Diff Viewer"
+msgstr "Diff Viewer"
+
+#: templates/documents/diff.html:11 templates/documents/upload.html:11
+msgid "Kembali ke Dokumen"
+msgstr "Back to Document"
+
+#: templates/documents/diff.html:15
+msgid "Perbandingan Versi (Diff)"
+msgstr "Version Comparison (Diff)"
+
+#: templates/documents/diff.html:20
+msgid "Pilih Versi Pembanding"
+msgstr "Select Comparison Versions"
+
+#: templates/documents/diff.html:21
+msgid "Dokumen:"
+msgstr "Document:"
+
+#: templates/documents/diff.html:26
+msgid "Versi Acuan (A):"
+msgstr "Reference Version (A):"
+
+#: templates/documents/diff.html:28
+msgid "-- Pilih Versi A --"
+msgstr "-- Select Version A --"
+
+#: templates/documents/diff.html:42
+msgid "Versi Pembanding (B):"
+msgstr "Comparison Version (B):"
+
+#: templates/documents/diff.html:44
+msgid "-- Pilih Versi B --"
+msgstr "-- Select Version B --"
+
+#: templates/documents/diff.html:57
+msgid "Bandingkan"
+msgstr "Compare"
+
+#: templates/documents/diff.html:69
+msgid "Diff teks otomatis tidak tersedia untuk format berkas ini"
+msgstr "Automatic text diff is not available for this file format"
+
+#: templates/documents/diff.html:71
+msgid ""
+"Fitur visualisasi perbandingan teks side-by-side mendukung berkas teks "
+"(.txt, .cfg, .conf, .yaml, .yml, .json, .log, .ini) dan dokumen Microsoft"
+" Word (.docx). Untuk format biner (seperti PDF atau Excel), silakan unduh"
+" kedua file untuk diperiksa secara manual."
+msgstr ""
+"Side-by-side text comparison supports text files (.txt, .cfg, .conf, "
+".yaml, .yml, .json, .log, .ini) and Microsoft Word documents (.docx). For"
+" binary formats (such as PDF or Excel), please download both files for "
+"manual inspection."
+
+#: templates/documents/diff.html:77 templates/documents/diff.html:83
+#, python-format
+msgid "Download v%(ver)s"
+msgstr "Download v%(ver)s"
+
+#: templates/documents/diff.html:103
+msgid "Ditambah"
+msgstr "Added"
+
+#: templates/documents/diff.html:106
+msgid "Dihapus"
+msgstr "Removed"
+
+#: templates/documents/diff.html:113
+msgid "Berdampingan"
+msgstr "Side-by-Side"
+
+#: templates/documents/diff.html:117
+msgid "Inline"
+msgstr "Inline"
+
+#: templates/documents/diff.html:133
+msgid "Kedua versi memiliki isi teks yang identik"
+msgstr "Both versions have identical text content"
+
+#: templates/documents/diff.html:134
+#, python-format
+msgid "Tidak ditemukan perbedaan baris teks antara v%(ver_a)s dan v%(ver_b)s."
+msgstr "No text differences found between v%(ver_a)s and v%(ver_b)s."
+
+#: templates/documents/diff.html:140
+msgid "Pilih dua versi dokumen di atas"
+msgstr "Select two document versions above"
+
+#: templates/documents/diff.html:142
+msgid ""
+"Sistem akan membandingkan perbedaan baris teks, penambahan, dan "
+"penghapusan konfigurasi jaringan secara otomatis."
+msgstr ""
+"System will automatically compare line differences, additions, and "
+"deletions in network configurations."
+
+#: templates/documents/list.html:4
+msgid "Daftar Dokumen - NetDocVault"
+msgstr "Document List - NetDocVault"
+
+#: templates/documents/list.html:17
+msgid "Dokumen & Konfigurasi"
+msgstr "Documents & Configurations"
+
+#: templates/documents/list.html:17
+msgid "Koleksi dokumen kebijakan, SOP, runbook, dan konfigurasi jaringan BNCT"
+msgstr ""
+"Collection of policy documents, SOPs, runbooks, and BNCT network "
+"configurations"
+
+#: templates/documents/list.html:23
+msgid "Cari judul dokumen atau deskripsi..."
+msgstr "Search document title or description..."
+
+#: templates/documents/list.html:55
+msgid "Tampilan Kartu"
+msgstr "Card View"
+
+#: templates/documents/list.html:60
+msgid "Tampilan Tabel"
+msgstr "Table View"
+
+#: templates/documents/list.html:77
+msgid "Judul Dokumen"
+msgstr "Document Title"
+
+#: templates/documents/list.html:80
+msgid "Terakhir Diupdate"
+msgstr "Last Updated"
+
+#: templates/documents/list.html:81 templates/documents/list.html:118
+msgid "Kontributor"
+msgstr "Contributors"
+
+#: templates/documents/list.html:89
+msgid "Judul"
+msgstr "Title"
+
+#: templates/documents/list.html:127
+msgid "Buka Detail"
+msgstr "Open Details"
+
+#: templates/documents/list.html:128
+msgid "Detail"
+msgstr "Details"
+
+#: templates/documents/list.html:156
+msgid ""
+"Tidak ada dokumen atau berkas konfigurasi yang cocok dengan pencarian "
+"Anda."
+msgstr "No documents or configuration files matched your search."
+
+#: templates/documents/update_version.html:19
+msgid "saat ini"
+msgstr "currently"
+
+#: templates/documents/update_version.html:25
+msgid "Update Versi Dokumen"
+msgstr "Update Document Version"
+
+#: templates/documents/update_version.html:29
+#, python-format
+msgid ""
+"Unggah file revisi baru. Versi baru akan bernomor v%(ver)d dan riwayat "
+"versi lama tetap utuh."
+msgstr ""
+"Upload a new revision file. The new version will be numbered v%(ver)d "
+"while prior version history remains intact."
+
+#: templates/documents/update_version.html:37
+msgid "File Revisi Baru *"
+msgstr "New Revision File *"
+
+#: templates/documents/update_version.html:40
+msgid "Pilih berkas pembaruan atau seret ke sini"
+msgstr "Choose update file or drag here"
+
+#: templates/documents/update_version.html:42
+msgid "Format file harus didukung (PDF, DOCX, XLSX, TXT, CFG, CONF, YAML, dll.)"
+msgstr ""
+"File format must be supported (PDF, DOCX, XLSX, TXT, CFG, CONF, YAML, "
+"etc.)"
+
+#: templates/documents/update_version.html:52
+msgid "Catatan Perubahan (Change Note) *"
+msgstr "Change Note *"
+
+#: templates/documents/update_version.html:52
+msgid "Wajib Diisi"
+msgstr "Required"
+
+#: templates/documents/update_version.html:55
+msgid ""
+"Jelaskan secara ringkas perubahan apa saja yang dilakukan pada versi "
+"ini..."
+msgstr "Briefly explain what changes were made in this version..."
+
+#: templates/documents/update_version.html:56
+msgid ""
+"Catatan perubahan sangat penting untuk audit log dan perbandingan riwayat"
+" antar versi."
+msgstr "Change notes are vital for audit logging and comparing version history."
+
+#: templates/documents/update_version.html:63
+msgid "Simpan Versi Baru"
+msgstr "Save New Version"
+
+#: templates/documents/upload.html:4
+msgid "Upload Dokumen Baru - NetDocVault"
+msgstr "Upload New Document - NetDocVault"
+
+#: templates/documents/upload.html:15
+msgid "Formulir Pendaftaran Dokumen / Config (Versi 1)"
+msgstr "Document / Config Registration Form (Version 1)"
+
+#: templates/documents/upload.html:22
+msgid "Judul Dokumen / Konfigurasi *"
+msgstr "Document / Configuration Title *"
+
+#: templates/documents/upload.html:24
+msgid "Contoh: Runbook DR Switch Core BNCT"
+msgstr "Example: Runbook DR Switch Core BNCT"
+
+#: templates/documents/upload.html:28
+msgid "Kategori Dokumen *"
+msgstr "Document Category *"
+
+#: templates/documents/upload.html:30
+msgid "-- Pilih Kategori --"
+msgstr "-- Select Category --"
+
+#: templates/documents/upload.html:38
+msgid "Deskripsi & Catatan (Opsional)"
+msgstr "Description & Notes (Optional)"
+
+#: templates/documents/upload.html:40
+msgid ""
+"Jelaskan ringkasan isi dokumen, perangkat terkait, atau lokasi "
+"perangkat..."
+msgstr ""
+"Explain summary of document content, related devices, or device "
+"locations..."
+
+#: templates/documents/upload.html:45
+msgid "Berkas File Dokumen / Konfigurasi *"
+msgstr "Document / Configuration File *"
+
+#: templates/documents/upload.html:48
+msgid "Klik untuk memilih berkas atau seret ke sini"
+msgstr "Click to choose file or drag here"
+
+#: templates/documents/upload.html:50
+msgid ""
+"Format: PDF, DOCX, XLSX, TXT, CFG, CONF, YAML, YML, JSON, LOG, INI, VSDX,"
+" PNG, JPG (Maks. 25 MB)"
+msgstr ""
+"Format: PDF, DOCX, XLSX, TXT, CFG, CONF, YAML, YML, JSON, LOG, INI, VSDX,"
+" PNG, JPG (Max. 25 MB)"
+
+#: templates/documents/upload.html:61
+msgid "Unggah Dokumen"
+msgstr "Upload Document"
+
+#: templates/errors/403.html:6
+msgid "403 - Akses Ditolak - NetDocVault"
+msgstr "403 - Access Denied - NetDocVault"
+
+#: templates/errors/403.html:13
+msgid "Akses Ditolak"
+msgstr "Access Denied"
+
+#: templates/errors/403.html:15
+msgid ""
+"Anda tidak memiliki izin yang diperlukan untuk mengakses modul atau "
+"dokumen ini. Silakan hubungi Administrator IT BNCT jika Anda memerlukan "
+"akses."
+msgstr ""
+"You do not have the required permissions to access this module or "
+"document. Please contact the BNCT IT Administrator if you need access."
+
+#: templates/errors/403.html:18 templates/errors/404.html:18
+#: templates/errors/500.html:18
+msgid "Kembali ke Dashboard"
+msgstr "Back to Dashboard"
+
+#: templates/errors/404.html:6
+msgid "404 - Halaman Tidak Ditemukan - NetDocVault"
+msgstr "404 - Page Not Found - NetDocVault"
+
+#: templates/errors/404.html:13
+msgid "Halaman Tidak Ditemukan"
+msgstr "Page Not Found"
+
+#: templates/errors/404.html:15
+msgid ""
+"Dokumen atau halaman yang Anda tuju tidak tersedia, telah dihapus, atau "
+"Anda tidak memiliki hak akses untuk membukanya."
+msgstr ""
+"The document or page you requested is unavailable, has been deleted, or "
+"you do not have permission to view it."
+
+#: templates/errors/500.html:6
+msgid "500 - Terjadi Kesalahan Server - NetDocVault"
+msgstr "500 - Server Error - NetDocVault"
+
+#: templates/errors/500.html:13
+msgid "Terjadi Kesalahan Server"
+msgstr "Internal Server Error"
+
+#: templates/errors/500.html:15
+msgid ""
+"Sistem mengalami kendala tak terduga saat memproses permintaan Anda. Log "
+"insiden telah dicatat secara otomatis untuk ditinjau oleh tim IT."
+msgstr ""
+"The system encountered an unexpected issue while processing your request."
+" An incident log has been generated automatically for IT review."
+
+#~ msgid "Versi Terdaftar"
+#~ msgstr ""
+
+#~ msgid "Daftar Kategori Vault"
+#~ msgstr "Vault Category List"
+
+#~ msgid "Matriks Izin Berbasis Peran (RBAC)"
+#~ msgstr "Role-Based Permission Matrix (RBAC)"
+
+#~ msgid ""
+#~ "Sesuaikan hak akses operasional untuk "
+#~ "peran Administrator dan Pengguna Umum "
+#~ "secara langsung"
+#~ msgstr ""
+#~ "Directly adjust operational access rights "
+#~ "for Administrator and General User roles"
+
+#~ msgid "Perbarui Kata Sandi Anda"
+#~ msgstr "Update Your Password"
+
+#~ msgid "Dokumen baru akan otomatis diinisialisasi sebagai Versi 1 (v1)"
+#~ msgstr "New document will be automatically initialized as Version 1 (v1)"
+

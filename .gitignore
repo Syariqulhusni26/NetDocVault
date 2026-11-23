@@ -1,0 +1,63 @@
+# ==============================================================================
+# NetDocVault - Git Ignore Configuration
+# PT Belawan New Container Terminal (BNCT)
+# ==============================================================================
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment Variables & Confidential Secrets
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Databases & SQLite Storage (DO NOT COMMIT REAL BNCT CONFIGS / USERS)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+netdocvault.db
+
+# Uploaded Documents & Configurations (Confidential BNCT Network Data)
+storage/*
+!storage/.gitkeep
+storage/avatars/*
+!storage/avatars/.gitkeep
+
+# Backups & Logs
+backup/
+logs/*
+!logs/.gitkeep
+*.log
+*.bak
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Playwright & Testing Reports
+test-results/
+playwright-report/
+
+# OS-generated & Editor Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+compile

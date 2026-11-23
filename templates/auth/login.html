@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="{{ current_locale }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ _('Login - NetDocVault BNCT') }}</title>
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+
+  <!-- Theme CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+
+  <script>
+    (function() {
+      const saved = localStorage.getItem('netdocvault-theme') || 'system';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (saved === 'system' && prefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    body.login-page-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: clamp(12px, 3vw, 24px);
+      background-color: var(--page-bg);
+      box-sizing: border-box;
+      position: relative;
+    }
+    .login-container-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: clamp(24px, 5vw, 40px) clamp(14px, 4vw, 36px);
+      text-align: center;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .login-lang-pos {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+  </style>
+</head>
+<body class="login-page-body">
+
+  {% from "_macros.html" import lang_switcher %}
+
+  <div class="login-container-card fade-in">
+    <!-- Language Switcher in Login Card Top-Right -->
+    <div class="login-lang-pos">
+      {{ lang_switcher(current_locale, next_url=url_for('auth.login')) }}
+    </div>
+
+    <!-- Brand Capsule -->
+    <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 18px; background-color: #FFFFFF; border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 20px;">
+      <img src="{{ url_for('static', filename='img/logo-bnct.png') }}" alt="BNCT" style="max-width: 48px; max-height: 40px; object-fit: contain;">
+    </div>
+
+    <h1 style="font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px;">NetDocVault</h1>
+    <p class="text-sm text-muted" style="margin-bottom: 24px;">{{ _('PT Belawan New Container Terminal &middot; Divisi IT') }}</p>
+
+    <!-- Flash message alerts -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="margin-bottom: 20px; text-align: left;">
+          {% for category, message in messages %}
+            <div class="chip {{ 'chip-red' if category == 'error' else 'chip-blue' }}" style="display: block; padding: 10px 14px; border-radius: 12px; margin-bottom: 8px;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align: left;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="username" class="form-label">{{ _('Username') }}</label>
+        <input type="text" id="username" name="username" class="form-control"
+               placeholder="{{ _('Masukkan username Anda') }}" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">{{ _('Password') }}</label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="{{ _('Masukkan kata sandi') }}" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px;">
+        <span>{{ _('Masuk ke Vault') }}</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted);">
+      {{ _('Sistem Dokumentasi Internal Terenkripsi &middot; Akses Jaringan Lokal') }}
+    </div>
+  </div>
+
+  <script type="application/json" id="i18n-data">{{ i18n_json | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>
+</html>

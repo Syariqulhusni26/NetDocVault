@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, user_avatar %}
+
+{% block title %}{{ _('Profil Saya - NetDocVault') }}{% endblock %}
+
+{% block content %}
+<!-- Page Header (Flows normally in content) -->
+{{ page_header(_('Profil Pengguna'), _('Kelola informasi akun, foto profil, dan preferensi tampilan Anda'), short_title=_('Profil')) }}
+
+<div class="profile-grid">
+  
+  <!-- Left Column: User Card & Photo Upload -->
+  <div class="card card-static fade-in" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 20px;">
+    <div style="position: relative; margin-bottom: 16px;">
+      <div id="avatarContainer" style="width: 110px; height: 110px; border-radius: 50%; overflow: hidden; border: 4px solid var(--border); box-shadow: var(--shadow-md); margin: 0 auto; position: relative;">
+        <img id="avatarCropPreview"
+             src="{{ current_user.avatar_url if current_user.avatar_url else '' }}"
+             alt="{{ current_user.full_name }}"
+             style="width: 100%; height: 100%; object-fit: cover; {{ 'display: none;' if not current_user.avatar_url else '' }}">
+        <div id="avatarPlaceholder"
+             style="width: 100%; height: 100%; background-color: var(--chip-blue-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; {{ 'display: none;' if current_user.avatar_url else '' }}">
+          {{ current_user.full_name[:1] | upper }}
+        </div>
+      </div>
+
+      <!-- Change Photo Icon Overlay -->
+      <label for="avatarFileInput" class="btn-icon btn-icon-sm btn-accent" style="position: absolute; bottom: 2px; right: 2px; cursor: pointer; border: 2px solid var(--shell);" title="{{ _('Ubah Foto Profil') }}">
+        <img src="{{ url_for('static', filename='icons/camera.svg') }}" alt="" style="width: 14px; height: 14px; filter: brightness(0) invert(1);">
+      </label>
+    </div>
+
+    <form id="avatarUploadForm" method="POST" action="{{ url_for('auth.upload_avatar') }}" enctype="multipart/form-data" style="display: none;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="file" id="avatarFileInput" name="avatar" accept="image/png, image/jpeg, image/webp">
+    </form>
+
+    <h2 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 4px;">{{ current_user.full_name }}</h2>
+    <span class="text-sm text-muted">@{{ current_user.username }}</span>
+
+    <div style="margin-top: 12px;">
+      {% if current_user.role == 'admin' %}
+      <span class="chip chip-blue" style="font-weight: 700;">ADMINISTRATOR</span>
+      {% else %}
+      <span class="chip chip-gray">STAF USER</span>
+      {% endif %}
+    </div>
+
+    <div style="width: 100%; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); text-align: left; display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; justify-content: space-between;">
+        <span>{{ _('Bergabung:') }}</span>
+        <strong style="color: var(--text);">{{ current_user.created_at.strftime('%d/%m/%Y') }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span>Public ID:</span>
+        <code class="font-mono text-xs">{{ current_user.public_id[:10] }}…</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Edit Profile & Password Form -->
+  <div class="card card-static fade-in">
+    <div style="margin-bottom: 24px;">
+      <h2 class="section-title">{{ _('Pengaturan Akun & Keamanan') }}</h2>
+      <span class="text-sm text-muted">{{ _('Perbarui data profil, preferensi tampilan, atau kata sandi') }}</span>
+    </div>
+
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="full_name" class="form-label">{{ _('Nama Lengkap *') }}</label>
+        <input type="text" id="full_name" name="full_name" class="form-control"
+               value="{{ current_user.full_name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="language" class="form-label">{{ _('Bahasa / Language') }}</label>
+        <select id="language" name="language" class="form-control">
+          <option value="id" {{ 'selected' if current_user.language == 'id' else '' }}>Bahasa Indonesia (ID)</option>
+          <option value="en" {{ 'selected' if current_user.language == 'en' else '' }}>English (EN)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="theme_preference" class="form-label">{{ _('Preferensi Tema Tampilan') }}</label>
+        <select id="theme_preference" name="theme_preference" class="form-control">
+          <option value="system" {{ 'selected' if current_user.theme_preference == 'system' else '' }}>{{ _('Ikuti Sistem (Otomatis)') }}</option>
+          <option value="light" {{ 'selected' if current_user.theme_preference == 'light' else '' }}>{{ _('Mode Terang') }}</option>
+          <option value="dark" {{ 'selected' if current_user.theme_preference == 'dark' else '' }}>{{ _('Mode Gelap') }}</option>
+        </select>
+      </div>
+
+      <div style="margin: 28px 0 18px; padding-top: 20px; border-top: 1px solid var(--border);">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">{{ _('Ubah Kata Sandi') }}</h3>
+        <span class="text-xs text-muted">{{ _('Kosongkan bagian ini jika tidak ingin mengubah kata sandi') }}</span>
+      </div>
+
+      <div class="form-group">
+        <label for="current_password" class="form-label">{{ _('Password Saat Ini') }}</label>
+        <input type="password" id="current_password" name="current_password" class="form-control"
+               placeholder="{{ _('Masukkan password lama untuk verifikasi') }}">
+      </div>
+
+      <div class="form-group">
+        <label for="new_password" class="form-label">{{ _('Password Baru') }}</label>
+        <input type="password" id="new_password" name="new_password" class="form-control" minlength="6"
+               placeholder="{{ _('Minimal 6 karakter kombinasi huruf dan angka') }}">
+        <!-- Password Strength Meter -->
+        <div style="height: 4px; background-color: var(--card-soft); border-radius: 2px; overflow: hidden; margin-top: 8px;">
+          <div id="passwordStrengthBar" style="height: 100%; width: 0%; transition: width 0.3s ease, background-color 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">{{ _('Konfirmasi Password Baru') }}</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+               placeholder="{{ _('Ulangi password baru') }}">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 28px;">
+        <button type="submit" class="btn btn-primary">
+          <span>{{ _('Simpan Perubahan Profil') }}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
