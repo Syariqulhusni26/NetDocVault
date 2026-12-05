@@ -3,7 +3,12 @@ from flask_login import login_required, current_user
 from flask_babel import gettext as _
 from models import db, User, Category, Document, Permission, RolePermission, UserPermission, CategoryAccess
 from services.audit import log_action, get_filtered_logs, get_audit_summary_stats
-from services.permissions import permission_required, get_permission_matrix
+from services.permissions import (
+    permission_required,
+    get_permission_matrix,
+    get_grouped_permission_matrix,
+    get_user_access_summary,
+)
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -73,12 +78,20 @@ def add_user():
     if role not in ('admin', 'user'):
         role = 'user'
 
+    clearance_default = 3 if role == 'admin' else 1
+    try:
+        clearance_level = int(request.form.get('clearance_level', clearance_default))
+        clearance_level = max(0, min(3, clearance_level))
+    except (TypeError, ValueError):
+        clearance_level = clearance_default
+
     user = User(
         username=username,
         full_name=full_name,
         role=role,
         is_active=True,
         must_change_password=True,
+        clearance_level=clearance_level,
     )
     user.set_password(password)
     db.session.add(user)
@@ -210,7 +223,9 @@ def delete_category(id):
 @permission_required('manage_permissions')
 def permissions():
     matrix, roles = get_permission_matrix()
-    all_users = User.query.filter_by(is_active=True).order_by(User.full_name).all()
+    grouped_matrix = get_grouped_permission_matrix()
+    all_users = User.query.order_by(User.is_active.desc(), User.full_name.asc()).all()
+    user_rows = get_user_access_summary(all_users)
     all_categories = Category.query.order_by(Category.name).all()
 
     # User overrides
@@ -218,7 +233,9 @@ def permissions():
 
     return render_template('admin/permissions.html',
                            matrix=matrix,
+                           grouped_matrix=grouped_matrix,
                            roles=roles,
                            users=all_users,
+                           user_rows=user_rows,
                            categories=all_categories,
                            overrides=overrides)

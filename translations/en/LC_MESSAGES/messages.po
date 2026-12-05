@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-20 18:19+0700\n"
+"POT-Creation-Date: 2026-12-05 00:25+0700\n"
 "PO-Revision-Date: 2026-11-20 12:32+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -18,41 +18,113 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app.py:43
+#: app/__init__.py:63
 msgid "Silakan login terlebih dahulu untuk mengakses sistem."
 msgstr "Please sign in first to access the system."
 
-#: routes/admin.py:66
+#: app/ai/routes.py:47 app/ai/routes.py:48 app/ai/routes.py:49
+msgid "AI_ENABLED bernilai false"
+msgstr "AI_ENABLED is false"
+
+#: app/ai/routes.py:214
+msgid "Pertanyaan wajib diisi."
+msgstr "Question is required."
+
+#: app/ai/routes.py:218
+#, python-format
+msgid "Panjang pertanyaan melebihi batas %(max)d karakter."
+msgstr "Question exceeds maximum length of %(max)d characters."
+
+#: app/ai/routes.py:357
+msgid "Parameter umpan balik tidak valid."
+msgstr "Invalid feedback parameters."
+
+#: app/ai/routes.py:430
+msgid "Format nama model Ollama tidak valid."
+msgstr "Invalid Ollama model tag format."
+
+#: app/ai/routes.py:448
+msgid "Pengaturan Asisten AI berhasil disimpan."
+msgstr "AI Assistant settings saved successfully."
+
+#: app/ai/routes.py:457
+msgid "Nama model Ollama tidak valid."
+msgstr "Invalid Ollama model name."
+
+#: app/ai/routes.py:474
+#, python-format
+msgid "Model \"%(model)s\" berhasil diunduh dan langsung diaktifkan."
+msgstr "Model \"%(model)s\" downloaded and activated successfully."
+
+#: app/ai/routes.py:476
+#, python-format
+msgid "Model \"%(model)s\" berhasil diunduh ke Ollama."
+msgstr "Model \"%(model)s\" downloaded to Ollama successfully."
+
+#: app/ai/routes.py:478
+#, python-format
+msgid "Gagal mengunduh model \"%(model)s\": %(err)s"
+msgstr "Failed to download model \"%(model)s\": %(err)s"
+
+#: app/ai/routes.py:490
+#, python-format
+msgid "%(count)d dokumen berhasil dimasukkan ke antrean reindex."
+msgstr "%(count)d documents queued for reindex successfully."
+
+#: app/ai/routes.py:503
+#, python-format
+msgid "Job #%(id)s dimasukkan kembali ke antrean."
+msgstr "Job #%(id)s has been re-queued."
+
+#: app/ai/routes.py:505
+msgid "Job tidak ditemukan."
+msgstr "Job not found."
+
+#: app/ai/routes.py:522 routes/documents.py:542
+#, python-format
+msgid "Dokumen \"%(title)s\" dimasukkan ke antrean reindex AI."
+msgstr "Document \"%(title)s\" has been queued for AI reindex."
+
+#: app/ai/routes.py:524
+msgid "Dokumen tidak valid atau tidak memiliki versi aktif."
+msgstr "Invalid document or no active version."
+
+#: app/ai/routes.py:536
+#, python-format
+msgid "%(count)d riwayat percakapan kedaluwarsa dihapus."
+msgstr "%(count)d expired conversations deleted."
+
+#: routes/admin.py:71
 msgid "Semua kolom wajib diisi."
 msgstr "All fields are required."
 
-#: routes/admin.py:70
+#: routes/admin.py:75
 msgid "Username sudah digunakan. Pilih username lain."
 msgstr "Username is already taken. Choose another username."
 
-#: routes/admin.py:91
+#: routes/admin.py:104
 #, python-format
 msgid "Pengguna \"%(username)s\" berhasil didaftarkan."
 msgstr "User \"%(username)s\" successfully registered."
 
-#: routes/admin.py:107
+#: routes/admin.py:120
 msgid "Anda tidak dapat menonaktifkan akun yang sedang aktif digunakan."
 msgstr "You cannot deactivate your own currently active account."
 
-#: routes/admin.py:113
+#: routes/admin.py:126
 msgid "diaktifkan"
 msgstr "activated"
 
-#: routes/admin.py:113
+#: routes/admin.py:126
 msgid "dinonaktifkan"
 msgstr "deactivated"
 
-#: routes/admin.py:118
+#: routes/admin.py:131
 #, python-format
 msgid "Pengguna \"%(username)s\" berhasil %(status)s."
 msgstr "User \"%(username)s\" successfully %(status)s."
 
-#: routes/admin.py:141
+#: routes/admin.py:154
 #, python-format
 msgid ""
 "Password \"%(username)s\" berhasil direset ke \"password123\" dan wajib "
@@ -61,20 +133,20 @@ msgstr ""
 "Password for \"%(username)s\" successfully reset to \"password123\" and "
 "must be changed on next sign-in."
 
-#: routes/admin.py:162
+#: routes/admin.py:175
 msgid "Nama kategori wajib diisi."
 msgstr "Category name is required."
 
-#: routes/admin.py:166
+#: routes/admin.py:179
 msgid "Kategori tersebut sudah terdaftar."
 msgstr "That category already exists."
 
-#: routes/admin.py:177
+#: routes/admin.py:190
 #, python-format
 msgid "Kategori \"%(name)s\" berhasil ditambahkan."
 msgstr "Category \"%(name)s\" successfully added."
 
-#: routes/admin.py:191
+#: routes/admin.py:204
 #, python-format
 msgid ""
 "Kategori \"%(name)s\" tidak dapat dihapus karena masih menampung "
@@ -83,7 +155,7 @@ msgstr ""
 "Category \"%(name)s\" cannot be deleted because it still contains "
 "%(count)d active documents."
 
-#: routes/admin.py:202
+#: routes/admin.py:215
 #, python-format
 msgid "Kategori \"%(name)s\" berhasil dihapus."
 msgstr "Category \"%(name)s\" successfully deleted."
@@ -149,15 +221,15 @@ msgstr "Profile photo updated successfully."
 msgid "Gagal memproses foto: %(error)s"
 msgstr "Failed to process photo: %(error)s"
 
-#: routes/documents.py:44
+#: routes/documents.py:46
 msgid "vs minggu lalu"
 msgstr "vs last week"
 
-#: routes/documents.py:46
+#: routes/documents.py:48
 msgid "+100% vs minggu lalu"
 msgstr "+100% vs last week"
 
-#: routes/documents.py:46
+#: routes/documents.py:48
 msgid "Stabil vs minggu lalu"
 msgstr "Stable vs last week"
 
@@ -181,38 +253,38 @@ msgstr "File type not allowed. Please check the file extension."
 msgid "Konten file tidak sesuai dengan ekstensinya (verifikasi signature gagal)."
 msgstr "File content does not match its extension (signature verification failed)."
 
-#: routes/documents.py:188
+#: routes/documents.py:199
 #, python-format
 msgid "Dokumen \"%(title)s\" berhasil diunggah."
 msgstr "Document \"%(title)s\" uploaded successfully."
 
-#: routes/documents.py:237
+#: routes/documents.py:270
 msgid "Berkas file baru wajib dipilih."
 msgstr "New file must be selected."
 
-#: routes/documents.py:241
+#: routes/documents.py:274
 msgid "Tipe file tidak diizinkan."
 msgstr "File type not allowed."
 
-#: routes/documents.py:245
+#: routes/documents.py:278
 msgid "Konten file tidak valid atau rusak."
 msgstr "File content is invalid or corrupted."
 
-#: routes/documents.py:249
+#: routes/documents.py:282
 msgid "Catatan perubahan wajib diisi untuk setiap pembaruan versi."
 msgstr "Change note is required for each version update."
 
-#: routes/documents.py:260
+#: routes/documents.py:293
 #, python-format
 msgid "Dokumen berhasil diperbarui ke versi %(ver)s."
 msgstr "Document updated successfully to version %(ver)s."
 
-#: routes/documents.py:314
+#: routes/documents.py:393
 #, python-format
 msgid "Dokumen \"%(title)s\" berhasil dihapus."
 msgstr "Document \"%(title)s\" deleted successfully."
 
-#: routes/documents.py:403
+#: routes/documents.py:482
 #, python-format
 msgid ""
 "Berhasil melakukan rollback ke versi %(target)s (tercatat sebagai versi "
@@ -220,6 +292,30 @@ msgid ""
 msgstr ""
 "Successfully rolled back to version %(target)s (recorded as version "
 "%(new)s)."
+
+#: routes/documents.py:518
+msgid "Pengaturan AI & klasifikasi dokumen berhasil diperbarui."
+msgstr "Document classification and AI settings updated successfully."
+
+#: services/permissions.py:13 templates/documents/list.html:17
+msgid "Dokumen & Konfigurasi"
+msgstr "Documents & Configurations"
+
+#: services/permissions.py:28
+msgid "Dashboard & Audit"
+msgstr "Dashboard & Audit"
+
+#: services/permissions.py:38 templates/ai/chat.html:21
+msgid "Asisten AI Dokumen"
+msgstr "AI Document Assistant"
+
+#: services/permissions.py:48
+msgid "Administrasi Sistem"
+msgstr "System Administration"
+
+#: services/permissions.py:204
+msgid "Izin Lainnya"
+msgstr "Other Permissions"
 
 #: templates/_macros.html:106
 msgid "Tidak ada deskripsi singkat untuk dokumen ini."
@@ -245,109 +341,120 @@ msgstr "Next"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: templates/admin/audit_log.html:175 templates/base.html:66
-#: templates/base.html:68 templates/dashboard.html:338
-#: templates/documents/list.html:17
+#: templates/admin/audit_log.html:181 templates/ai/admin.html:323
+#: templates/ai/admin.html:334 templates/ai/admin.html:365
+#: templates/ai/admin.html:374 templates/base.html:66 templates/base.html:68
+#: templates/dashboard.html:338 templates/documents/list.html:17
 msgid "Dokumen"
 msgstr "Documents"
 
-#: templates/base.html:75 templates/base.html:77 templates/base.html:264
+#: templates/base.html:75 templates/base.html:77 templates/base.html:282
 #: templates/documents/list.html:12 templates/documents/upload.html:15
 msgid "Upload Dokumen"
 msgstr "Upload Document"
 
-#: templates/base.html:84 templates/base.html:86
+#: templates/ai/chat.html:84 templates/base.html:84 templates/base.html:86
 msgid "Riwayat"
 msgstr "History"
 
-#: templates/base.html:92
+#: templates/ai/chat.html:24 templates/base.html:93 templates/base.html:95
+msgid "Asisten AI"
+msgstr "AI Assistant"
+
+#: templates/base.html:101
 msgid "PENGATURAN"
 msgstr "SETTINGS"
 
-#: templates/admin/permissions.html:8 templates/base.html:97
-#: templates/base.html:99
+#: templates/admin/permissions.html:14 templates/base.html:106
+#: templates/base.html:108
 msgid "Hak Akses"
 msgstr "Access Control"
 
-#: templates/admin/audit_log.html:78 templates/admin/audit_log.html:143
-#: templates/admin/audit_log.html:156 templates/admin/permissions.html:172
-#: templates/admin/permissions.html:180 templates/admin/users.html:15
+#: templates/admin/audit_log.html:78 templates/admin/audit_log.html:149
+#: templates/admin/audit_log.html:162 templates/admin/permissions.html:50
+#: templates/admin/permissions.html:62 templates/admin/users.html:15
 #: templates/admin/users.html:68 templates/admin/users.html:78
-#: templates/base.html:106 templates/base.html:108
+#: templates/ai/admin.html:291 templates/ai/admin.html:300
+#: templates/base.html:115 templates/base.html:117
 msgid "Pengguna"
 msgstr "Users"
 
-#: templates/admin/categories.html:15 templates/base.html:115
-#: templates/base.html:117 templates/documents/detail.html:76
+#: templates/admin/categories.html:15 templates/base.html:124
+#: templates/base.html:126 templates/documents/detail.html:76
 #: templates/documents/list.html:78 templates/documents/list.html:99
 msgid "Kategori"
 msgstr "Categories"
 
-#: templates/base.html:129 templates/base.html:131
+#: templates/ai/admin.html:29 templates/base.html:133 templates/base.html:135
+msgid "Pengaturan AI"
+msgstr "AI Settings"
+
+#: templates/base.html:147 templates/base.html:149
 msgid "Ciutkan Menu"
 msgstr "Collapse Menu"
 
-#: templates/base.html:136 templates/profile.html:8
+#: templates/base.html:154 templates/profile.html:8
 msgid "Profil Pengguna"
 msgstr "User Profile"
 
-#: templates/base.html:153
+#: templates/base.html:171
 msgid "Buka Menu"
 msgstr "Open Menu"
 
-#: templates/base.html:173
+#: templates/base.html:191
 msgid "Ganti Mode Tema"
 msgstr "Toggle Theme Mode"
 
-#: templates/base.html:179
+#: templates/base.html:197
 msgid "Notifikasi"
 msgstr "Notifications"
 
-#: templates/base.html:185
+#: templates/base.html:203
 msgid "Notifikasi Aktivitas"
 msgstr "Activity Notifications"
 
-#: templates/base.html:186
+#: templates/base.html:204
 msgid "Terbaru"
 msgstr "Recent"
 
-#: templates/base.html:189
+#: templates/base.html:207
 msgid "Memuat notifikasi..."
 msgstr "Loading notifications..."
 
-#: templates/base.html:196
+#: templates/base.html:214
 msgid "Pengaturan Profil"
 msgstr "Profile Settings"
 
-#: templates/base.html:199 templates/base.html:238
+#: templates/base.html:217 templates/base.html:256
 msgid "Keluar"
 msgstr "Sign Out"
 
-#: templates/base.html:199
+#: templates/base.html:217
 msgid "Keluar dari Sistem"
 msgstr "Sign Out of System"
 
-#: templates/base.html:200 templates/base.html:236
+#: templates/base.html:218 templates/base.html:254
 msgid "Apakah Anda yakin ingin keluar dari sistem NetDocVault?"
 msgstr "Are you sure you want to sign out of NetDocVault?"
 
-#: templates/base.html:207
+#: templates/base.html:225
 msgid "Menu Profil"
 msgstr "Profile Menu"
 
-#: templates/base.html:222
+#: templates/ai/admin.html:292 templates/ai/admin.html:301
+#: templates/base.html:240
 msgid "Bahasa"
 msgstr "Language"
 
-#: templates/base.html:228
+#: templates/base.html:246
 msgid "Profil Saya"
 msgstr "My Profile"
 
-#: templates/auth/change_password.html:15 templates/base.html:232
+#: templates/auth/change_password.html:15 templates/base.html:250
 msgid "Ganti Kata Sandi"
 msgstr "Change Password"
 
-#: templates/base.html:264 templates/dashboard.html:216
+#: templates/base.html:282 templates/dashboard.html:216
 #: templates/documents/list.html:10 templates/documents/upload.html:15
 msgid "Upload Dokumen Baru"
 msgstr "Upload New Document"
@@ -368,7 +475,8 @@ msgstr "Search document title, SOP number, or configuration..."
 msgid "Cari dokumen..."
 msgstr "Search documents..."
 
-#: templates/dashboard.html:20 templates/documents/list.html:29
+#: templates/ai/chat.html:89 templates/dashboard.html:20
+#: templates/documents/list.html:29
 msgid "Semua Kategori"
 msgstr "All Categories"
 
@@ -509,7 +617,8 @@ msgstr "Sign-in Attempts (Last 7 Days)"
 msgid "Sukses"
 msgstr "Success"
 
-#: templates/dashboard.html:316
+#: templates/ai/admin.html:113 templates/dashboard.html:316
+#: templates/documents/detail.html:113
 msgid "Gagal"
 msgstr "Failed"
 
@@ -545,7 +654,7 @@ msgstr "All active documents have been updated within the last 90 days."
 msgid "Aktivitas Vault"
 msgstr "Vault Activity"
 
-#: templates/admin/audit_log.html:161 templates/dashboard.html:388
+#: templates/admin/audit_log.html:167 templates/dashboard.html:388
 msgid "Sistem"
 msgstr "System"
 
@@ -697,7 +806,7 @@ msgstr "times executed"
 msgid "Filter Log"
 msgstr "Filter Logs"
 
-#: templates/admin/audit_log.html:70 templates/admin/audit_log.html:128
+#: templates/admin/audit_log.html:70 templates/admin/audit_log.html:134
 #: templates/admin/users.html:129 templates/documents/list.html:47
 msgid "Reset"
 msgstr "Reset"
@@ -706,10 +815,12 @@ msgstr "Reset"
 msgid "Semua Pengguna"
 msgstr "All Users"
 
-#: templates/admin/audit_log.html:91 templates/admin/audit_log.html:144
-#: templates/admin/audit_log.html:164 templates/admin/categories.html:45
+#: templates/admin/audit_log.html:91 templates/admin/audit_log.html:150
+#: templates/admin/audit_log.html:170 templates/admin/categories.html:45
 #: templates/admin/categories.html:61 templates/admin/users.html:72
-#: templates/admin/users.html:104 templates/documents/list.html:82
+#: templates/admin/users.html:104 templates/ai/admin.html:327
+#: templates/ai/admin.html:338 templates/ai/admin.html:367
+#: templates/ai/admin.html:376 templates/documents/list.html:82
 #: templates/documents/list.html:125
 msgid "Aksi"
 msgstr "Actions"
@@ -718,39 +829,40 @@ msgstr "Actions"
 msgid "Semua Tindakan"
 msgstr "All Actions"
 
-#: templates/admin/audit_log.html:109
+#: templates/admin/audit_log.html:115
 msgid "Dari Tanggal"
 msgstr "From Date"
 
-#: templates/admin/audit_log.html:115
+#: templates/admin/audit_log.html:121
 msgid "Sampai Tanggal"
 msgstr "To Date"
 
-#: templates/admin/audit_log.html:123 templates/documents/list.html:42
+#: templates/admin/audit_log.html:129 templates/documents/list.html:42
 msgid "Filter"
 msgstr "Filter"
 
-#: templates/admin/audit_log.html:142
+#: templates/admin/audit_log.html:148
 msgid "Waktu (UTC+7)"
 msgstr "Time (UTC+7)"
 
-#: templates/admin/audit_log.html:145
+#: templates/admin/audit_log.html:151
 msgid "Dokumen / Objek"
 msgstr "Document / Object"
 
-#: templates/admin/audit_log.html:146
+#: templates/admin/audit_log.html:152
 msgid "Rincian Keterangan"
 msgstr "Detailed Description"
 
-#: templates/admin/audit_log.html:153
+#: templates/admin/audit_log.html:159 templates/ai/admin.html:290
+#: templates/ai/admin.html:299
 msgid "Waktu"
 msgstr "Time"
 
-#: templates/admin/audit_log.html:187
+#: templates/admin/audit_log.html:193
 msgid "Rincian"
 msgstr "Details"
 
-#: templates/admin/audit_log.html:203
+#: templates/admin/audit_log.html:209
 msgid "Tidak ada log riwayat yang sesuai dengan kriteria filter."
 msgstr "No audit log records match the filter criteria."
 
@@ -782,8 +894,8 @@ msgstr "Category Name *"
 msgid "Contoh: Firewall Rules, VPN Config"
 msgstr "Example: Firewall Rules, VPN Config"
 
-#: templates/admin/categories.html:30 templates/admin/users.html:53
-#: templates/documents/update_version.html:60
+#: templates/admin/categories.html:30 templates/admin/permissions.html:299
+#: templates/admin/users.html:53 templates/documents/update_version.html:60
 #: templates/documents/upload.html:58
 msgid "Batal"
 msgstr "Cancel"
@@ -824,105 +936,183 @@ msgid "Hapus"
 msgstr "Delete"
 
 #: templates/admin/permissions.html:4
-msgid "Hak Akses & Permission Matrix - NetDocVault"
-msgstr "Access Control & Permission Matrix - NetDocVault"
+msgid "Hak Akses & Kontrol Pengguna - NetDocVault"
+msgstr "Access Control & User Permissions - NetDocVault"
 
-#: templates/admin/permissions.html:8
-msgid "Hak Akses & Matriks Izin"
-msgstr "Access Control & Permission Matrix"
+#: templates/admin/permissions.html:12
+msgid "Hak Akses & Kontrol Pengguna"
+msgstr "Access Control & User Permissions"
 
-#: templates/admin/permissions.html:8
-msgid "Pengaturan hak akses berbasis peran (RBAC) dan izin operasional sistem"
+#: templates/admin/permissions.html:13
+msgid ""
+"Atur izin operasional masing-masing pengguna secara rapi lewat pop-up "
+"serta kelola hak akses bawaan peran (RBAC)."
 msgstr ""
-"Role-Based Access Control (RBAC) settings and system operational "
-"permissions"
+"Configure per-user operational permissions cleanly via pop-up modal and "
+"manage default role RBAC policies."
 
-#: templates/admin/permissions.html:17
-msgid "Kode Izin & Nama"
-msgstr "Permission Code & Name"
+#: templates/admin/permissions.html:21
+msgid "Hak Akses Per Pengguna"
+msgstr "Per-User Access"
 
-#: templates/admin/permissions.html:18
-msgid "Deskripsi Fungsi"
-msgstr "Function Description"
+#: templates/admin/permissions.html:25
+msgid "Matriks Bawaan Peran (RBAC)"
+msgstr "Role Default Matrix (RBAC)"
 
-#: templates/admin/permissions.html:19
+#: templates/admin/permissions.html:34
+msgid "Cari nama atau username staf..."
+msgstr "Search staff name or username..."
+
+#: templates/admin/permissions.html:34
+msgid "Cari pengguna"
+msgstr "Search users"
+
+#: templates/admin/permissions.html:35
+msgid "Filter peran"
+msgstr "Filter role"
+
+#: templates/admin/permissions.html:36
+msgid "Semua Peran"
+msgstr "All Roles"
+
+#: templates/admin/permissions.html:37 templates/admin/permissions.html:146
 msgid "User (Staf)"
 msgstr "User (Staff)"
 
-#: templates/admin/permissions.html:20
+#: templates/admin/permissions.html:38 templates/admin/permissions.html:147
 msgid "Admin (IT Lead)"
 msgstr "Admin (IT Lead)"
 
-#: templates/admin/permissions.html:27
+#: templates/admin/permissions.html:42
+#, python-format
+msgid "Total: %(count)d pengguna"
+msgstr "Total: %(count)d users"
+
+#: templates/admin/permissions.html:51 templates/admin/permissions.html:80
+#: templates/admin/users.html:69 templates/admin/users.html:87
+msgid "Peran"
+msgstr "Role"
+
+#: templates/admin/permissions.html:52 templates/admin/permissions.html:87
+msgid "Clearance AI"
+msgstr "AI Clearance"
+
+#: templates/admin/permissions.html:53
+msgid "Izin Khusus (Override)"
+msgstr "Custom Overrides"
+
+#: templates/admin/permissions.html:54 templates/admin/permissions.html:110
+msgid "Pengaturan"
+msgstr "Settings"
+
+#: templates/admin/permissions.html:70
+msgid "Anda"
+msgstr "You"
+
+#: templates/admin/permissions.html:73 templates/admin/users.html:98
+msgid "Nonaktif"
+msgstr "Inactive"
+
+#: templates/admin/permissions.html:96
+msgid "Izin Khusus"
+msgstr "Custom Access"
+
+#: templates/admin/permissions.html:99
+msgid "Ikuti Default Peran"
+msgstr "Inherit Role Default"
+
+#: templates/admin/permissions.html:115
+msgid "Atur Hak Akses"
+msgstr "Manage Access"
+
+#: templates/admin/permissions.html:122
+msgid "Tidak ada pengguna yang cocok dengan filter pencarian."
+msgstr "No users match the search filter."
+
+#: templates/admin/permissions.html:133
+msgid "Matriks Izin Bawaan Peran (RBAC)"
+msgstr "Role Default Permission Matrix (RBAC)"
+
+#: templates/admin/permissions.html:135
+msgid ""
+"Izin bawaan untuk setiap peran. Pengecualian per pengguna diatur pada tab"
+" Hak Akses Per Pengguna."
+msgstr ""
+"Default permissions for each role. Per-user exceptions are configured in "
+"the Per-User Access tab."
+
+#: templates/admin/permissions.html:144
+msgid "Kode Izin & Nama"
+msgstr "Permission Code & Name"
+
+#: templates/admin/permissions.html:145
+msgid "Deskripsi Fungsi"
+msgstr "Function Description"
+
+#: templates/admin/permissions.html:161
 msgid "Nama Izin"
 msgstr "Permission Name"
 
-#: templates/admin/permissions.html:31 templates/documents/detail.html:105
+#: templates/admin/permissions.html:165 templates/documents/detail.html:169
 msgid "Deskripsi"
 msgstr "Description"
 
-#: templates/admin/permissions.html:68
+#: templates/admin/permissions.html:176
+msgid "Peran Admin memiliki akses penuh secara bawaan"
+msgstr "Admin role has full access by default"
+
+#: templates/admin/permissions.html:193
 msgid "Peran Staf (User)"
 msgstr "Staff Role (User)"
 
-#: templates/admin/permissions.html:71
+#: templates/admin/permissions.html:196
 msgid "Peran Admin (IT Lead)"
 msgstr "Admin Role (IT Lead)"
 
-#: templates/admin/permissions.html:129
-msgid "Override Izin Khusus Pengguna"
-msgstr "Custom User Permission Overrides"
+#: templates/admin/permissions.html:263
+msgid "Pengaturan Hak Akses"
+msgstr "Access Control Settings"
 
-#: templates/admin/permissions.html:130
-msgid "Terapkan izin atau pemblokiran khusus di luar peran standar"
-msgstr "Apply custom permissions or blocks beyond standard roles"
+#: templates/admin/permissions.html:270 templates/ai/chat.html:64
+#: templates/ai/chat.html:171
+msgid "Tutup"
+msgstr "Close"
 
-#: templates/admin/permissions.html:135
-msgid "Pilih Pengguna:"
-msgstr "Select User:"
+#: templates/admin/permissions.html:275
+msgid "Cari Izin:"
+msgstr "Search Permission:"
 
-#: templates/admin/permissions.html:144
-msgid "Pilih Izin:"
-msgstr "Select Permission:"
+#: templates/admin/permissions.html:277
+msgid "Ketik nama atau kode izin..."
+msgstr "Type permission name or code..."
 
-#: templates/admin/permissions.html:153
-msgid "Status Override:"
-msgstr "Override Status:"
+#: templates/admin/permissions.html:280
+msgid "Clearance Level AI:"
+msgstr "AI Clearance Level:"
 
-#: templates/admin/permissions.html:155
-msgid "Izinkan (Allow)"
-msgstr "Allow"
+#: templates/admin/permissions.html:282
+msgid "Level 0 — Publik"
+msgstr "Level 0 — Public"
 
-#: templates/admin/permissions.html:156
-msgid "Tolak (Deny)"
-msgstr "Deny"
+#: templates/admin/permissions.html:283
+msgid "Level 1 — Internal"
+msgstr "Level 1 — Internal"
 
-#: templates/admin/permissions.html:157
-msgid "Reset (Ikuti Role)"
-msgstr "Reset (Inherit Role)"
+#: templates/admin/permissions.html:284
+msgid "Level 2 — Terbatas"
+msgstr "Level 2 — Restricted"
 
-#: templates/admin/permissions.html:162
-msgid "Simpan Override"
-msgstr "Save Override"
+#: templates/admin/permissions.html:285
+msgid "Level 3 — Rahasia"
+msgstr "Level 3 — Confidential"
 
-#: templates/admin/permissions.html:173 templates/admin/permissions.html:181
-msgid "Izin"
-msgstr "Permissions"
+#: templates/admin/permissions.html:290
+msgid "Reset Default Peran"
+msgstr "Reset to Role Defaults"
 
-#: templates/admin/permissions.html:174
-msgid "Status Override"
-msgstr "Override Status"
-
-#: templates/admin/permissions.html:182 templates/admin/users.html:70
-#: templates/admin/users.html:94
-msgid "Status"
-msgstr "Status"
-
-#: templates/admin/permissions.html:195
-msgid ""
-"Belum ada override izin pengguna yang aktif (seluruh pengguna mengikuti "
-"peran bawaan)."
-msgstr "No active user permission overrides (all users follow default roles)."
+#: templates/admin/permissions.html:300
+msgid "Simpan Hak Akses"
+msgstr "Save Access Settings"
 
 #: templates/admin/users.html:4
 msgid "Manajemen Pengguna - NetDocVault"
@@ -990,9 +1180,10 @@ msgstr "Save User"
 msgid "Daftar Pengguna Sistem"
 msgstr "System User List"
 
-#: templates/admin/users.html:69 templates/admin/users.html:87
-msgid "Peran"
-msgstr "Role"
+#: templates/admin/users.html:70 templates/admin/users.html:94
+#: templates/ai/admin.html:366 templates/ai/admin.html:375
+msgid "Status"
+msgstr "Status"
 
 #: templates/admin/users.html:71
 msgid "Tanggal Bergabung"
@@ -1001,10 +1192,6 @@ msgstr "Date Joined"
 #: templates/admin/users.html:96
 msgid "Aktif"
 msgstr "Active"
-
-#: templates/admin/users.html:98
-msgid "Nonaktif"
-msgstr "Inactive"
 
 #: templates/admin/users.html:101
 msgid "Bergabung"
@@ -1047,6 +1234,437 @@ msgstr "Reset Password"
 #: templates/admin/users.html:134
 msgid "Akun Anda Sendiri"
 msgstr "Your Own Account"
+
+#: templates/ai/admin.html:4
+msgid "Status & Pengaturan AI - NetDocVault"
+msgstr "AI Status & Settings - NetDocVault"
+
+#: templates/ai/admin.html:10
+msgid ""
+"Reindex seluruh dokumen aktif yang diizinkan? Proses akan berjalan di "
+"latar belakang melalui worker."
+msgstr ""
+"Reindex all eligible active documents? This will run in the background "
+"via the worker."
+
+#: templates/ai/admin.html:15
+msgid "Reindex Semua Dokumen"
+msgstr "Reindex All Documents"
+
+#: templates/ai/admin.html:20
+msgid "Muat Ulang Status"
+msgstr "Reload Status"
+
+#: templates/ai/admin.html:26
+msgid "Pengaturan & Status Asisten AI"
+msgstr "AI Assistant Settings & Status"
+
+#: templates/ai/admin.html:27
+msgid ""
+"Pemantauan kesehatan layanan on-premise (Ollama, Qdrant, Worker), "
+"statistik penggunaan, dan celah dokumentasi"
+msgstr ""
+"On-premise service health monitoring (Ollama, Qdrant, Worker), usage "
+"metrics, and documentation gaps"
+
+#: templates/ai/admin.html:36
+msgid "Status Fitur AI (AI_ENABLED)"
+msgstr "AI Feature Status (AI_ENABLED)"
+
+#: templates/ai/admin.html:38
+msgid "AKTIF"
+msgstr "ACTIVE"
+
+#: templates/ai/admin.html:40
+msgid "NONAKTIF (Default Aman)"
+msgstr "DISABLED (Safe Default)"
+
+#: templates/ai/admin.html:43
+msgid "Mode Cloud Opsional Aktif (Terbatas/Rahasia Diblokir)"
+msgstr "Optional Cloud Mode Active (Restricted/Secret Blocked)"
+
+#: templates/ai/admin.html:45
+msgid "Sepenuhnya On-Premise (Local-First)"
+msgstr "Fully On-Premise (Local-First)"
+
+#: templates/ai/admin.html:49
+msgid ""
+"Nilai AI_ENABLED dikontrol via environment variable (.env / Docker "
+"Compose). Aplikasi utama tetap beroperasi normal walaupun layanan AI "
+"mati."
+msgstr ""
+"AI_ENABLED is controlled via environment variable (.env / Docker "
+"Compose). The core application operates normally even if AI services are "
+"down."
+
+#: templates/ai/admin.html:102
+msgid "Worker & Reranker"
+msgstr "Worker & Reranker"
+
+#: templates/ai/admin.html:108
+msgid "Dokumen Terindeks"
+msgstr "Indexed Documents"
+
+#: templates/ai/admin.html:111
+msgid "Antri"
+msgstr "Queued"
+
+#: templates/ai/admin.html:112
+msgid "Proses"
+msgstr "Processing"
+
+#: templates/ai/admin.html:114 templates/ai/admin.html:375
+#: templates/documents/detail.html:115
+msgid "Tanpa Teks"
+msgstr "No Text"
+
+#: templates/ai/admin.html:122
+msgid "Pertanyaan (7 Hari Terakhir)"
+msgstr "Questions (Last 7 Days)"
+
+#: templates/ai/admin.html:124
+#, python-format
+msgid "Rata-rata %(rate)s pertanyaan / hari"
+msgstr "Average %(rate)s questions / day"
+
+#: templates/ai/admin.html:128
+msgid "Rasio Penolakan (Refusal Rate)"
+msgstr "Refusal Rate"
+
+#: templates/ai/admin.html:130
+msgid "jawaban ditolak"
+msgstr "answers refused"
+
+#: templates/ai/admin.html:134
+msgid "Umpan Balik Negatif"
+msgstr "Negative Feedback"
+
+#: templates/ai/admin.html:136
+#, python-format
+msgid "Total percakapan tersimpan: %(cnt)d"
+msgstr "Total stored conversations: %(cnt)d"
+
+#: templates/ai/admin.html:142
+msgid "Reindex Per Dokumen & Konfigurasi AI"
+msgstr "Per-Document Reindex & AI Configuration"
+
+#: templates/ai/admin.html:144
+msgid "Setiap perubahan pengaturan tercatat otomatis pada Audit Log."
+msgstr "Every configuration change is automatically recorded in the Audit Log."
+
+#: templates/ai/admin.html:153
+msgid "Reindex Satu Dokumen Tertentu"
+msgstr "Reindex a Specific Document"
+
+#: templates/ai/admin.html:160
+msgid "Reindex Dokumen Ini"
+msgstr "Reindex This Document"
+
+#: templates/ai/admin.html:170
+msgid "Model LLM Aktif (Ollama)"
+msgstr "Active LLM Model (Ollama)"
+
+#: templates/ai/admin.html:173
+msgid "Aktif Saat Ini"
+msgstr "Currently Active"
+
+#: templates/ai/admin.html:176
+msgid "Model Terpasang di Ollama"
+msgstr "Installed Ollama Models"
+
+#: templates/ai/admin.html:178
+msgid "Terpasang"
+msgstr "Installed"
+
+#: templates/ai/admin.html:183
+msgid "Rekomendasi CPU (Perlu Diunduh Dahulu)"
+msgstr "CPU Recommendations (Download Required)"
+
+#: templates/ai/admin.html:191
+msgid ""
+"Perubahan model langsung berlaku pada pertanyaan berikutnya tanpa restart"
+" container."
+msgstr ""
+"Model changes take effect immediately on the next query without "
+"restarting containers."
+
+#: templates/ai/admin.html:196
+msgid "Tag Model Kustom (Opsional)"
+msgstr "Custom Model Tag (Optional)"
+
+#: templates/ai/admin.html:198
+msgid "Contoh: gemma3:4b atau qwen2.5:7b-instruct"
+msgstr "Example: gemma3:4b or qwen2.5:7b-instruct"
+
+#: templates/ai/admin.html:200
+msgid "Isi jika ingin memakai nama model lain yang sudah terpasang di Ollama."
+msgstr "Fill in to use another model tag already installed in Ollama."
+
+#: templates/ai/admin.html:205
+msgid "Ambang Relevansi (0.0 – 1.0)"
+msgstr "Relevance Threshold (0.0 – 1.0)"
+
+#: templates/ai/admin.html:211
+msgid "Retensi Teks Pertanyaan (Hari)"
+msgstr "Query Text Retention (Days)"
+
+#: templates/ai/admin.html:221
+msgid "Simpan teks pertanyaan untuk analisis celah dokumentasi"
+msgstr "Store query text for documentation gap analysis"
+
+#: templates/ai/admin.html:222
+msgid "Jika dimatikan, hanya metadata status dan ID dokumen sitasi yang dicatat."
+msgstr "When disabled, only status metadata and cited document IDs are logged."
+
+#: templates/ai/admin.html:229
+msgid "Aktifkan Provider Cloud Opsional (OpenAI-Compatible)"
+msgstr "Enable Optional Cloud Provider (OpenAI-Compatible)"
+
+#: templates/ai/admin.html:230
+msgid ""
+"PERINGATAN: Mengirim potongan konteks dokumen Publik/Internal ke API "
+"eksternal. Dokumen berklasifikasi Terbatas dan Rahasia TETAP DIBLOKIR "
+"total."
+msgstr ""
+"WARNING: Sends Public/Internal context snippets to an external API. "
+"Documents classified as Restricted (Terbatas) and Secret (Rahasia) REMAIN"
+" STRICTLY BLOCKED."
+
+#: templates/ai/admin.html:236
+msgid "Simpan Pengaturan AI"
+msgstr "Save AI Settings"
+
+#: templates/ai/admin.html:244
+msgid "Unduh Model Ollama Baru"
+msgstr "Download New Ollama Model"
+
+#: templates/ai/admin.html:247
+msgid "Pilih Preset CPU"
+msgstr "Select CPU Preset"
+
+#: templates/ai/admin.html:255
+msgid "Atau Tag Model Lain"
+msgstr "Or Custom Model Tag"
+
+#: templates/ai/admin.html:257
+msgid "Contoh: llama3.2:3b"
+msgstr "Example: llama3.2:3b"
+
+#: templates/ai/admin.html:261
+msgid "Langsung aktifkan"
+msgstr "Activate right away"
+
+#: templates/ai/admin.html:263
+msgid "Unduh Model"
+msgstr "Download Model"
+
+#: templates/ai/admin.html:266
+msgid ""
+"Proses unduh membutuhkan koneksi internet pada host Ollama dan bisa "
+"memakan waktu 1–5 menit tergantung ukuran model."
+msgstr ""
+"Downloading requires internet connectivity on the Ollama host and may "
+"take 1–5 minutes depending on model size."
+
+#: templates/ai/admin.html:271
+msgid "Hapus riwayat percakapan yang melebihi batas retensi hari?"
+msgstr "Purge conversation history older than retention limit?"
+
+#: templates/ai/admin.html:274
+msgid "Bersihkan Riwayat Kedaluwarsa"
+msgstr "Purge Expired History"
+
+#: templates/ai/admin.html:281
+msgid "Pertanyaan yang Tidak Terjawab"
+msgstr "Unanswered Questions"
+
+#: templates/ai/admin.html:283
+msgid ""
+"Daftar pertanyaan yang ditolak karena tidak ditemukan pada dokumen aktif "
+"— berguna untuk mendeteksi celah dokumentasi IT."
+msgstr ""
+"Questions refused because no answer was found in active documents — "
+"useful to spot IT documentation gaps."
+
+#: templates/ai/admin.html:293 templates/ai/admin.html:302
+msgid "Pertanyaan"
+msgstr "Question"
+
+#: templates/ai/admin.html:309
+msgid "Belum ada pertanyaan yang ditolak."
+msgstr "No refused questions yet."
+
+#: templates/ai/admin.html:316
+msgid "Daftar Job Ingestion Gagal"
+msgstr "Failed Ingestion Jobs"
+
+#: templates/ai/admin.html:324 templates/ai/admin.html:335
+msgid "Kode Error"
+msgstr "Error Code"
+
+#: templates/ai/admin.html:325 templates/ai/admin.html:336
+msgid "Pesan"
+msgstr "Message"
+
+#: templates/ai/admin.html:326 templates/ai/admin.html:337
+msgid "Percobaan"
+msgstr "Attempts"
+
+#: templates/ai/admin.html:343 templates/ai/admin.html:381
+msgid "Coba Lagi"
+msgstr "Retry"
+
+#: templates/ai/admin.html:352
+msgid "Tidak ada job ingestion yang gagal saat ini."
+msgstr "No failed ingestion jobs at this time."
+
+#: templates/ai/admin.html:359
+msgid "Dokumen Tanpa Teks Terdeteksi (no_text)"
+msgstr "Documents Without Detected Text (no_text)"
+
+#: templates/ai/chat.html:4
+msgid "Asisten AI Dokumen - NetDocVault"
+msgstr "AI Document Assistant - NetDocVault"
+
+#: templates/ai/chat.html:15
+msgid "Status & Pengaturan AI"
+msgstr "AI Status & Settings"
+
+#: templates/ai/chat.html:22
+msgid ""
+"Tanya jawab berbasis dokumen internal BNCT dengan sitasi versi & halaman "
+"presisi"
+msgstr ""
+"Q&A grounded in BNCT internal documents with precise version & page "
+"citations"
+
+#: templates/ai/chat.html:31
+msgid ""
+"Asisten hanya menjawab dari dokumen internal yang Anda berhak akses; "
+"periksa dokumen sumber untuk keputusan penting."
+msgstr ""
+"The assistant only answers from internal documents you are authorized to "
+"access; verify source documents for critical decisions."
+
+#: templates/ai/chat.html:33
+msgid ""
+"Catatan: AI tidak menjamin bebas halusinasi sepenuhnya; halaman DOCX/XLSX"
+" mengacu PDF hasil konversi; diagram tidak dipahami secara visual."
+msgstr ""
+"Note: AI cannot guarantee zero hallucinations; DOCX/XLSX pages refer to "
+"the converted PDF; diagrams are not understood visually."
+
+#: templates/ai/chat.html:43 templates/ai/chat.html:108
+msgid "Asisten AI sedang tidak tersedia"
+msgstr "AI Assistant is currently unavailable"
+
+#: templates/ai/chat.html:45
+msgid ""
+"Fitur Asisten AI Dokumen saat ini dinonaktifkan oleh konfigurasi sistem "
+"(AI_ENABLED=false). Seluruh fitur manajemen dokumen, versi, diff, dan "
+"audit NetDocVault tetap berjalan normal."
+msgstr ""
+"The AI Document Assistant feature is currently disabled by system "
+"configuration (AI_ENABLED=false). All core NetDocVault document "
+"management, versioning, diff, and audit features continue to operate "
+"normally."
+
+#: templates/ai/chat.html:49
+msgid "Buka Daftar Dokumen"
+msgstr "Open Document List"
+
+#: templates/ai/chat.html:58 templates/ai/chat.html:70
+#: templates/ai/chat.html:82
+msgid "Riwayat Percakapan"
+msgstr "Conversation History"
+
+#: templates/ai/chat.html:62
+msgid "Percakapan Baru"
+msgstr "New Conversation"
+
+#: templates/ai/chat.html:74
+msgid "Memuat..."
+msgstr "Loading..."
+
+#: templates/ai/chat.html:79
+msgid "Area Percakapan AI"
+msgstr "AI Conversation Area"
+
+#: templates/ai/chat.html:88
+msgid "Filter Kategori"
+msgstr "Category Filter"
+
+#: templates/ai/chat.html:95
+msgid "Filter Dokumen"
+msgstr "Document Filter"
+
+#: templates/ai/chat.html:96
+msgid "Semua Dokumen"
+msgstr "All Documents"
+
+#: templates/ai/chat.html:109
+msgid ""
+"Layanan Ollama atau Qdrant sedang tidak dapat dijangkau. Beberapa fungsi "
+"mungkin gagal hingga layanan pulih."
+msgstr ""
+"Ollama or Qdrant services are currently unreachable. Some operations may "
+"fail until services recover."
+
+#: templates/ai/chat.html:117
+msgid "Ada yang bisa dibantu seputar dokumentasi IT BNCT?"
+msgstr "How can I help with BNCT IT documentation?"
+
+#: templates/ai/chat.html:119
+msgid ""
+"Ajukan pertanyaan dalam Bahasa Indonesia atau English. Jawaban dilengkapi"
+" sitasi langsung ke dokumen sumber aktif."
+msgstr ""
+"Ask in Indonesian or English. Answers include direct citations to active "
+"source documents."
+
+#: templates/ai/chat.html:123 templates/ai/chat.html:124
+msgid "Bagaimana langkah failover pada dokumen Runbook?"
+msgstr "What are the failover steps in the Runbook document?"
+
+#: templates/ai/chat.html:126 templates/ai/chat.html:127
+msgid "Daftar VLAN dan subnet IP yang terkonfigurasi di core switch?"
+msgstr "Which VLANs and IP subnets are configured on the core switch?"
+
+#: templates/ai/chat.html:129 templates/ai/chat.html:130
+msgid "Apa prosedur backup konfigurasi sebelum maintenance?"
+msgstr "What is the configuration backup procedure before maintenance?"
+
+#: templates/ai/chat.html:144
+msgid ""
+"Tulis pertanyaan Anda tentang SOP, Runbook, Policy, atau konfigurasi... "
+"(Enter untuk kirim, Shift+Enter baris baru)"
+msgstr ""
+"Type your question about SOP, Runbook, Policy, or network configs... "
+"(Enter to send, Shift+Enter for newline)"
+
+#: templates/ai/chat.html:146
+msgid "Enter = Kirim &middot; Shift+Enter = Baris Baru"
+msgstr "Enter = Send &middot; Shift+Enter = Newline"
+
+#: templates/ai/chat.html:151
+msgid "Kirim Pertanyaan"
+msgstr "Send Question"
+
+#: templates/ai/chat.html:155
+msgid "Batalkan"
+msgstr "Cancel"
+
+#: templates/ai/chat.html:169 templates/documents/list.html:128
+msgid "Detail"
+msgstr "Details"
+
+#: templates/ai/chat.html:170
+msgid "Unduh"
+msgstr "Download"
+
+#: templates/ai/chat.html:174
+msgid "Penampil Dokumen"
+msgstr "Document Viewer"
 
 #: templates/auth/change_password.html:4
 msgid "Ganti Kata Sandi - NetDocVault"
@@ -1176,38 +1794,94 @@ msgstr "File Size"
 msgid "Checksum SHA-256"
 msgstr "SHA-256 Checksum"
 
+#: templates/documents/detail.html:103
+msgid "Klasifikasi & Status Indeks AI"
+msgstr "Classification & AI Index Status"
+
+#: templates/documents/detail.html:109
+msgid "Terindeks AI"
+msgstr "AI Indexed"
+
+#: templates/documents/detail.html:111
+msgid "Diproses"
+msgstr "Processing"
+
 #: templates/documents/detail.html:117
+msgid "Dikecualikan"
+msgstr "Excluded"
+
+#: templates/documents/detail.html:119
+msgid "Belum Terindeks"
+msgstr "Not Indexed"
+
+#: templates/documents/detail.html:133
+msgid "Klasifikasi Dokumen"
+msgstr "Document Classification"
+
+#: templates/documents/detail.html:135
+msgid "Publik (Level 0)"
+msgstr "Public (Level 0)"
+
+#: templates/documents/detail.html:136
+msgid "Internal (Level 1)"
+msgstr "Internal (Level 1)"
+
+#: templates/documents/detail.html:137
+msgid "Terbatas (Level 2)"
+msgstr "Restricted (Level 2)"
+
+#: templates/documents/detail.html:138
+msgid "Rahasia (Level 3)"
+msgstr "Secret (Level 3)"
+
+#: templates/documents/detail.html:147
+msgid "Izinkan AI membaca dokumen ini"
+msgstr "Allow AI to read this document"
+
+#: templates/documents/detail.html:150
+msgid "Simpan Klasifikasi & AI"
+msgstr "Save Classification & AI"
+
+#: templates/documents/detail.html:155
+msgid "Masukkan versi aktif dokumen ini ke antrean reindex Asisten AI?"
+msgstr "Queue the active version of this document for AI reindexing?"
+
+#: templates/documents/detail.html:159
+msgid "Reindex AI"
+msgstr "AI Reindex"
+
+#: templates/documents/detail.html:181
 msgid "Riwayat Versi"
 msgstr "Version History"
 
-#: templates/documents/detail.html:118
+#: templates/documents/detail.html:182
 msgid "Seluruh iterasi pembaruan file dan catatan perubahan"
 msgstr "All file update iterations and change logs"
 
-#: templates/documents/detail.html:120
+#: templates/documents/detail.html:184
 #, python-format
 msgid "%(num)d versi terdaftar"
 msgid_plural "%(num)d versi terdaftar"
 msgstr[0] "%(num)d registered version"
 msgstr[1] "%(num)d registered versions"
 
-#: templates/documents/detail.html:135 templates/documents/list.html:79
+#: templates/documents/detail.html:199 templates/documents/list.html:79
 msgid "Versi Terkini"
 msgstr "Latest Version"
 
-#: templates/documents/detail.html:138
+#: templates/documents/detail.html:202
 msgid "oleh"
 msgstr "by"
 
-#: templates/documents/detail.html:161
+#: templates/documents/detail.html:225
 msgid "Download Versi Ini"
 msgstr "Download This Version"
 
-#: templates/documents/detail.html:163 templates/documents/list.html:131
+#: templates/documents/detail.html:227 templates/documents/list.html:131
 msgid "Download"
 msgstr "Download"
 
-#: templates/documents/detail.html:171
+#: templates/documents/detail.html:235
 #, python-format
 msgid ""
 "Apakah Anda yakin ingin melakukan rollback ke versi %(ver)s? Tindakan ini"
@@ -1216,15 +1890,15 @@ msgstr ""
 "Are you sure you want to rollback to version %(ver)s? This action will "
 "generate a new version numbered v%(next_ver)s."
 
-#: templates/documents/detail.html:173
+#: templates/documents/detail.html:237
 msgid "Rollback ke Versi Ini"
 msgstr "Rollback to This Version"
 
-#: templates/documents/detail.html:175
+#: templates/documents/detail.html:239
 msgid "Rollback"
 msgstr "Rollback"
 
-#: templates/documents/detail.html:185
+#: templates/documents/detail.html:249
 msgid "Belum ada versi dokumen yang tersimpan."
 msgstr "No document versions saved yet."
 
@@ -1331,10 +2005,6 @@ msgid "Daftar Dokumen - NetDocVault"
 msgstr "Document List - NetDocVault"
 
 #: templates/documents/list.html:17
-msgid "Dokumen & Konfigurasi"
-msgstr "Documents & Configurations"
-
-#: templates/documents/list.html:17
 msgid "Koleksi dokumen kebijakan, SOP, runbook, dan konfigurasi jaringan BNCT"
 msgstr ""
 "Collection of policy documents, SOPs, runbooks, and BNCT network "
@@ -1371,10 +2041,6 @@ msgstr "Title"
 #: templates/documents/list.html:127
 msgid "Buka Detail"
 msgstr "Open Details"
-
-#: templates/documents/list.html:128
-msgid "Detail"
-msgstr "Details"
 
 #: templates/documents/list.html:156
 msgid ""
@@ -1569,4 +2235,75 @@ msgstr ""
 
 #~ msgid "Dokumen baru akan otomatis diinisialisasi sebagai Versi 1 (v1)"
 #~ msgstr "New document will be automatically initialized as Version 1 (v1)"
+
+#~ msgid "Konfigurasi Kebijakan AI"
+#~ msgstr "AI Policy Configuration"
+
+#~ msgid "Fondasi Aktif (Fase 1)"
+#~ msgstr "Foundation Active (Phase 1)"
+
+#~ msgid ""
+#~ "Layanan Ollama atau Qdrant belum "
+#~ "terjangkau. Silakan periksa status di "
+#~ "halaman Pengaturan AI."
+#~ msgstr ""
+#~ "Ollama or Qdrant service is not "
+#~ "reachable yet. Please inspect service "
+#~ "status on the AI Settings page."
+
+#~ msgid ""
+#~ "Antarmuka percakapan RAG interaktif dan "
+#~ "sitasi presisi akan diaktifkan setelah "
+#~ "pipeline ingestion (Fase 2), "
+#~ "retrieval/generasi (Fase 3), dan antarmuka "
+#~ "chat penuh (Fase 4) selesai."
+#~ msgstr ""
+#~ "Interactive RAG chat and precision "
+#~ "citations will be activated after "
+#~ "ingestion pipeline (Phase 2), "
+#~ "retrieval/generation (Phase 3), and full "
+#~ "chat interface (Phase 4) are completed."
+
+#~ msgid "Pengaturan hak akses berbasis peran (RBAC) dan izin operasional sistem"
+#~ msgstr ""
+#~ "Role-Based Access Control (RBAC) "
+#~ "settings and system operational permissions"
+
+#~ msgid "Override Izin Khusus Pengguna"
+#~ msgstr "Custom User Permission Overrides"
+
+#~ msgid "Terapkan izin atau pemblokiran khusus di luar peran standar"
+#~ msgstr "Apply custom permissions or blocks beyond standard roles"
+
+#~ msgid "Pilih Pengguna:"
+#~ msgstr "Select User:"
+
+#~ msgid "Status Override:"
+#~ msgstr "Override Status:"
+
+#~ msgid "Izinkan (Allow)"
+#~ msgstr "Allow"
+
+#~ msgid "Tolak (Deny)"
+#~ msgstr "Deny"
+
+#~ msgid "Reset (Ikuti Role)"
+#~ msgstr "Reset (Inherit Role)"
+
+#~ msgid "Simpan Override"
+#~ msgstr "Save Override"
+
+#~ msgid "Izin"
+#~ msgstr "Permissions"
+
+#~ msgid ""
+#~ "Belum ada override izin pengguna yang"
+#~ " aktif (seluruh pengguna mengikuti peran"
+#~ " bawaan)."
+#~ msgstr "No active user permission overrides (all users follow default roles)."
+
+#~ msgid ""
+#~ "Pengaturan\n"
+#~ "                      Hak Akses"
+#~ msgstr "Access Control Settings"
 

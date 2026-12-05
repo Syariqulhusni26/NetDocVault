@@ -74,6 +74,30 @@ ACTION_TRANSLATIONS = {
     'category_change': {
         'id': 'Perubahan Kategori',
         'en': 'Category Modification'
+    },
+    'ai.query': {
+        'id': 'Pertanyaan Asisten AI',
+        'en': 'AI Assistant Query'
+    },
+    'ai.refused': {
+        'id': 'Penolakan Asisten AI',
+        'en': 'AI Assistant Refusal'
+    },
+    'ai.error': {
+        'id': 'Error Asisten AI',
+        'en': 'AI Assistant Error'
+    },
+    'ai.feedback': {
+        'id': 'Umpan Balik AI',
+        'en': 'AI Feedback'
+    },
+    'ai.reindex': {
+        'id': 'Reindex Dokumen AI',
+        'en': 'AI Document Reindex'
+    },
+    'ai.settings_changed': {
+        'id': 'Perubahan Pengaturan AI',
+        'en': 'AI Settings Change'
     }
 }
 
@@ -147,6 +171,26 @@ PERMISSION_TRANSLATIONS = {
         'name': {'id': 'Akses Seluruh Kategori', 'en': 'Bypass Category Restrictions'},
         'desc': {'id': 'Dapat mengakses seluruh dokumen tanpa batasan kategori khusus',
                  'en': 'Ability to access all documents without category restrictions'}
+    },
+    'ai.gunakan': {
+        'name': {'id': 'Gunakan Asisten AI', 'en': 'Use AI Assistant'},
+        'desc': {'id': 'Dapat mengajukan pertanyaan dan berkonsultasi ke Asisten AI Dokumen sesuai hak akses dokumen',
+                 'en': 'Ability to ask questions to the AI Document Assistant within authorized documents'}
+    },
+    'ai.lihat_riwayat_sendiri': {
+        'name': {'id': 'Lihat Riwayat AI Sendiri', 'en': 'View Own AI History'},
+        'desc': {'id': 'Dapat melihat dan mengelola riwayat percakapan Asisten AI milik sendiri',
+                 'en': 'Ability to view and manage own AI Assistant conversation history'}
+    },
+    'ai.kelola': {
+        'name': {'id': 'Kelola Asisten AI', 'en': 'Manage AI Assistant'},
+        'desc': {'id': 'Dapat mengakses halaman status, pengaturan, reindex, dan pemantauan antrean AI',
+                 'en': 'Ability to access AI status, settings, reindex controls, and queue monitoring'}
+    },
+    'ai.lihat_semua_riwayat': {
+        'name': {'id': 'Lihat Semua Riwayat AI', 'en': 'View All AI History'},
+        'desc': {'id': 'Dapat meninjau daftar pertanyaan tidak terjawab dan menghapus riwayat percakapan AI',
+                 'en': 'Ability to review unanswered questions and delete AI conversation logs'}
     }
 }
 
@@ -371,7 +415,47 @@ def get_js_translations(lang=None):
             'modal.rollback_confirm': 'Apakah Anda yakin ingin memulihkan versi ini menjadi versi aktif baru?',
             'diff.additions': 'baris ditambah',
             'diff.deletions': 'baris dihapus',
-            'diff.identical': 'Tidak ada perbedaan baris antara kedua versi ini.'
+            'diff.identical': 'Tidak ada perbedaan baris antara kedua versi ini.',
+            'ai.new_chat': 'Percakapan Baru',
+            'ai.empty_history': 'Belum ada riwayat percakapan.',
+            'ai.status_answered': 'Bersumber dari dokumen',
+            'ai.status_refused': 'Tidak ditemukan di dokumen',
+            'ai.status_error': 'Asisten AI sedang tidak tersedia',
+            'ai.retry': 'Coba Lagi',
+            'ai.cancel': 'Batalkan',
+            'ai.open_doc': 'Buka dokumen',
+            'ai.copy_cite': 'Salin sitasi',
+            'ai.cite_copied': 'Sitasi disalin ke clipboard',
+            'ai.active_ver': 'Aktif',
+            'ai.outdated_ver': 'Versi saat itu: v%(ver)s, sekarang v%(cur)s',
+            'ai.rendered_pdf_note': 'Halaman mengacu PDF hasil konversi',
+            'ai.feedback_thanks': 'Terima kasih atas umpan balik Anda.',
+            'ai.feedback_reason_prompt': 'Pilih alasan umpan balik:',
+            'ai.reason_wrong_answer': 'Jawaban salah',
+            'ai.reason_wrong_citation': 'Sitasi salah',
+            'ai.reason_incomplete': 'Tidak lengkap',
+            'ai.reason_other': 'Lainnya',
+            'ai.submit_feedback': 'Kirim Umpan Balik',
+            'ai.delete_conv_confirm': 'Hapus percakapan ini secara permanen?',
+            'ai.char_limit_err': 'Pertanyaan melebihi batas 1000 karakter.',
+            'ai.download_fallback': 'Unduh Berkas Asli',
+            'ai.open_detail': 'Buka Halaman Detail',
+            'ai.loading_msg': 'Mencari dokumen dan menyusun jawaban...',
+            'perm.role_updated': 'Izin %(code)s untuk %(role)s berhasil diperbarui.',
+            'perm.save_failed': 'Gagal memperbarui izin.',
+            'perm.load_failed': 'Gagal memuat detail hak akses pengguna.',
+            'perm.network_error': 'Gagal terhubung ke server.',
+            'perm.summary_inherit': 'Semua mengikuti default peran.',
+            'perm.summary_counts': '%(allow)d izin diizinkan • %(deny)d izin ditolak',
+            'perm.role_on': 'Role: Aktif',
+            'perm.role_off': 'Role: Nonaktif',
+            'perm.state_inherit': 'Ikuti Role',
+            'perm.state_allow': 'Izinkan',
+            'perm.state_deny': 'Tolak',
+            'perm.self_lock_guard': 'Tidak dapat memblokir akses manajemen pada akun sendiri.',
+            'perm.no_perm_match': 'Tidak ada izin yang cocok dengan pencarian.',
+            'perm.row_inherit': 'Ikuti Default Peran',
+            'perm.user_saved': 'Hak akses pengguna berhasil disimpan.',
         },
         'en': {
             'common.cancel': 'Cancel',
@@ -411,7 +495,47 @@ def get_js_translations(lang=None):
             'modal.rollback_confirm': 'Are you sure you want to restore this version as a new active version?',
             'diff.additions': 'lines added',
             'diff.deletions': 'lines removed',
-            'diff.identical': 'No line differences between these two versions.'
+            'diff.identical': 'No line differences between these two versions.',
+            'ai.new_chat': 'New Conversation',
+            'ai.empty_history': 'No conversation history yet.',
+            'ai.status_answered': 'Sourced from documents',
+            'ai.status_refused': 'Not found in documents',
+            'ai.status_error': 'AI Assistant is currently unavailable',
+            'ai.retry': 'Retry',
+            'ai.cancel': 'Cancel',
+            'ai.open_doc': 'Open document',
+            'ai.copy_cite': 'Copy citation',
+            'ai.cite_copied': 'Citation copied to clipboard',
+            'ai.active_ver': 'Active',
+            'ai.outdated_ver': 'Version then: v%(ver)s, now v%(cur)s',
+            'ai.rendered_pdf_note': 'Pages refer to converted PDF',
+            'ai.feedback_thanks': 'Thank you for your feedback.',
+            'ai.feedback_reason_prompt': 'Select feedback reason:',
+            'ai.reason_wrong_answer': 'Incorrect answer',
+            'ai.reason_wrong_citation': 'Wrong citation',
+            'ai.reason_incomplete': 'Incomplete',
+            'ai.reason_other': 'Other',
+            'ai.submit_feedback': 'Submit Feedback',
+            'ai.delete_conv_confirm': 'Permanently delete this conversation?',
+            'ai.char_limit_err': 'Question exceeds 1000 character limit.',
+            'ai.download_fallback': 'Download Original File',
+            'ai.open_detail': 'Open Detail Page',
+            'ai.loading_msg': 'Searching documents and composing answer...',
+            'perm.role_updated': 'Permission %(code)s for %(role)s updated.',
+            'perm.save_failed': 'Failed to update permission.',
+            'perm.load_failed': 'Failed to load user access profile.',
+            'perm.network_error': 'Failed to connect to server.',
+            'perm.summary_inherit': 'All follow role defaults.',
+            'perm.summary_counts': '%(allow)d allowed • %(deny)d denied',
+            'perm.role_on': 'Role: Enabled',
+            'perm.role_off': 'Role: Disabled',
+            'perm.state_inherit': 'Inherit Role',
+            'perm.state_allow': 'Allow',
+            'perm.state_deny': 'Deny',
+            'perm.self_lock_guard': 'Cannot block management access on your own account.',
+            'perm.no_perm_match': 'No permissions match your search.',
+            'perm.row_inherit': 'Inherit Role Default',
+            'perm.user_saved': 'User access permissions saved successfully.',
         }
     }
 

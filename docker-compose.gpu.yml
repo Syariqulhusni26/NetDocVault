@@ -1,0 +1,17 @@
+# ==============================================================================
+# GPU Override for NVIDIA Environments
+# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile ai up -d
+# ==============================================================================
+
+services:
+  ollama:
+    deploy:
+      resources:
+        limits:
+          cpus: "6.0"
+          memory: 12288M
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

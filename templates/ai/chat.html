@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+
+{% block title %}{{ _('Asisten AI Dokumen - NetDocVault') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set ai_actions %}
+{% if current_user.has_permission('ai.kelola') %}
+<a href="{{ url_for('ai.admin_page') }}" class="btn btn-secondary">
+  <img src="{{ url_for('static', filename='icons/settings.svg') }}" alt="" style="width: 16px; height: 16px;">
+  <span>{{ _('Status & Pengaturan AI') }}</span>
+</a>
+{% endif %}
+{% endset %}
+
+{{ page_header(
+    _('Asisten AI Dokumen'),
+    _('Tanya jawab berbasis dokumen internal BNCT dengan sitasi versi & halaman presisi'),
+    actions=ai_actions,
+    short_title=_('Asisten AI')
+) }}
+
+<!-- Mandatory Trust & Limitation Notice -->
+<div class="ai-notice-banner fade-in">
+  <img src="{{ url_for('static', filename='icons/shield-check.svg') }}" alt="" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;">
+  <div>
+    <strong>{{ _('Asisten hanya menjawab dari dokumen internal yang Anda berhak akses; periksa dokumen sumber untuk keputusan penting.') }}</strong>
+    <div class="text-xs" style="opacity: 0.9; margin-top: 2px;">
+      {{ _('Catatan: AI tidak menjamin bebas halusinasi sepenuhnya; halaman DOCX/XLSX mengacu PDF hasil konversi; diagram tidak dipahami secara visual.') }}
+    </div>
+  </div>
+</div>
+
+{% if not ai_status.ai_enabled %}
+<div class="card card-static fade-in" style="max-width: 720px; margin: 24px auto; text-align: center; padding: 40px 24px;">
+  <div style="width: 56px; height: 56px; border-radius: 50%; background-color: var(--chip-gray-bg); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+    <img src="{{ url_for('static', filename='icons/sparkles.svg') }}" alt="" style="width: 26px; height: 26px; opacity: 0.7;">
+  </div>
+  <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">{{ _('Asisten AI sedang tidak tersedia') }}</h2>
+  <p class="text-sm text-muted" style="max-width: 520px; margin: 0 auto 20px; line-height: 1.6;">
+    {{ _('Fitur Asisten AI Dokumen saat ini dinonaktifkan oleh konfigurasi sistem (AI_ENABLED=false). Seluruh fitur manajemen dokumen, versi, diff, dan audit NetDocVault tetap berjalan normal.') }}
+  </p>
+  <a href="{{ url_for('documents.list_documents') }}" class="btn btn-primary">
+    <img src="{{ url_for('static', filename='icons/file-text.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+    <span>{{ _('Buka Daftar Dokumen') }}</span>
+  </a>
+</div>
+{% else %}
+<div id="aiChatRoot" class="ai-chat-shell fade-in" data-ai-enabled="true">
+  <!-- Mobile Conversation Drawer Overlay -->
+  <div id="aiDrawerOverlay" class="ai-drawer-overlay"></div>
+
+  <!-- Conversation History Sidebar / Drawer -->
+  <aside id="aiConvSidebar" class="ai-conv-sidebar" aria-label="{{ _('Riwayat Percakapan') }}">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+      <button type="button" id="aiNewChatBtn" class="btn btn-primary" style="flex: 1; min-height: 44px; justify-content: center;">
+        <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+        <span>{{ _('Percakapan Baru') }}</span>
+      </button>
+      <button type="button" id="aiDrawerCloseBtn" class="btn btn-secondary ai-drawer-close-btn" aria-label="{{ _('Tutup') }}">
+        <img src="{{ url_for('static', filename='icons/x.svg') }}" alt="" style="width: 18px; height: 18px;">
+      </button>
+    </div>
+
+    <div class="text-xs text-muted" style="font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">
+      {{ _('Riwayat Percakapan') }}
+    </div>
+
+    <div id="aiConvList" class="ai-conv-list">
+      <div class="text-xs text-muted" style="padding: 12px;">{{ _('Memuat...') }}</div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <section class="ai-chat-main" aria-label="{{ _('Area Percakapan AI') }}">
+    <!-- Scope Filter Toolbar -->
+    <div class="ai-chat-toolbar">
+      <button type="button" id="aiDrawerToggleBtn" class="btn btn-secondary ai-drawer-toggle-btn" aria-label="{{ _('Riwayat Percakapan') }}">
+        <img src="{{ url_for('static', filename='icons/message-square.svg') }}" alt="" style="width: 18px; height: 18px;">
+        <span>{{ _('Riwayat') }}</span>
+      </button>
+
+      <div class="ai-scope-group">
+        <select id="aiScopeCategory" class="form-control ai-scope-select" aria-label="{{ _('Filter Kategori') }}">
+          <option value="">{{ _('Semua Kategori') }}</option>
+          {% for cat in accessible_categories %}
+          <option value="{{ cat.id }}">{{ cat.name | translate_category }}</option>
+          {% endfor %}
+        </select>
+
+        <select id="aiScopeDocument" class="form-control ai-scope-select" aria-label="{{ _('Filter Dokumen') }}">
+          <option value="">{{ _('Semua Dokumen') }}</option>
+          {% for doc in accessible_docs %}
+          <option value="{{ doc.public_id }}">{{ doc.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div id="aiMessagesArea" class="ai-messages-area">
+      {% if not ai_status.services.ollama.healthy or not ai_status.services.qdrant.healthy %}
+      <div style="padding: 12px 16px; border-radius: var(--radius-card-sm); background-color: var(--chip-yellow-bg); color: var(--chip-yellow-text); font-size: 0.88rem;">
+        <strong>{{ _('Asisten AI sedang tidak tersedia') }}:</strong>
+        {{ _('Layanan Ollama atau Qdrant sedang tidak dapat dijangkau. Beberapa fungsi mungkin gagal hingga layanan pulih.') }}
+      </div>
+      {% endif %}
+
+      <div id="aiEmptyPrompts" class="ai-empty-prompts">
+        <div style="width: 52px; height: 52px; border-radius: 50%; background-color: var(--primary-100); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+          <img src="{{ url_for('static', filename='icons/sparkles.svg') }}" alt="" style="width: 24px; height: 24px;">
+        </div>
+        <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">{{ _('Ada yang bisa dibantu seputar dokumentasi IT BNCT?') }}</h2>
+        <p class="text-sm text-muted" style="max-width: 520px; margin: 0 auto;">
+          {{ _('Ajukan pertanyaan dalam Bahasa Indonesia atau English. Jawaban dilengkapi sitasi langsung ke dokumen sumber aktif.') }}
+        </p>
+
+        <div class="ai-sample-chips">
+          <button type="button" class="ai-sample-btn" data-question="{{ _('Bagaimana langkah failover pada dokumen Runbook?') }}">
+            {{ _('Bagaimana langkah failover pada dokumen Runbook?') }}
+          </button>
+          <button type="button" class="ai-sample-btn" data-question="{{ _('Daftar VLAN dan subnet IP yang terkonfigurasi di core switch?') }}">
+            {{ _('Daftar VLAN dan subnet IP yang terkonfigurasi di core switch?') }}
+          </button>
+          <button type="button" class="ai-sample-btn" data-question="{{ _('Apa prosedur backup konfigurasi sebelum maintenance?') }}">
+            {{ _('Apa prosedur backup konfigurasi sebelum maintenance?') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Composer -->
+    <div class="ai-composer">
+      <form id="aiQueryForm" class="ai-composer-form">
+        <div class="ai-input-wrap">
+          <textarea id="aiQuestionInput"
+                    class="ai-textarea"
+                    rows="2"
+                    maxlength="1050"
+                    placeholder="{{ _('Tulis pertanyaan Anda tentang SOP, Runbook, Policy, atau konfigurasi... (Enter untuk kirim, Shift+Enter baris baru)') }}"></textarea>
+          <div class="ai-composer-meta">
+            <span>{{ _('Enter = Kirim &middot; Shift+Enter = Baris Baru') }}</span>
+            <span id="aiCharCounter" class="ai-char-counter">0 / 1000</span>
+          </div>
+        </div>
+
+        <button type="submit" id="aiSendBtn" class="btn btn-primary ai-send-btn" title="{{ _('Kirim Pertanyaan') }}" aria-label="{{ _('Kirim Pertanyaan') }}">
+          <img src="{{ url_for('static', filename='icons/send.svg') }}" alt="" style="width: 18px; height: 18px; filter: brightness(0) invert(1);">
+        </button>
+
+        <button type="button" id="aiCancelBtn" class="btn btn-danger ai-cancel-btn" style="display: none;" title="{{ _('Batalkan') }}" aria-label="{{ _('Batalkan') }}">
+          <img src="{{ url_for('static', filename='icons/stop-circle.svg') }}" alt="" style="width: 18px; height: 18px;">
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- Desktop Inline Document Viewer Modal -->
+<div id="aiViewerModal" class="ai-viewer-modal" role="dialog" aria-modal="true" aria-labelledby="aiViewerTitle">
+  <div class="ai-viewer-dialog">
+    <div class="ai-viewer-header">
+      <div id="aiViewerTitle" style="font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+      <div style="display: flex; gap: 8px; flex-shrink: 0;">
+        <a id="aiViewerDetail" href="#" class="btn btn-sm btn-secondary" style="min-height: 44px; display: inline-flex; align-items: center;">{{ _('Detail') }}</a>
+        <a id="aiViewerDownload" href="#" class="btn btn-sm btn-secondary" style="min-height: 44px; display: inline-flex; align-items: center;">{{ _('Unduh') }}</a>
+        <button type="button" id="aiViewerCloseBtn" class="btn btn-sm btn-ink" style="min-height: 44px;">{{ _('Tutup') }}</button>
+      </div>
+    </div>
+    <iframe id="aiViewerFrame" class="ai-viewer-frame" src="about:blank" title="{{ _('Penampil Dokumen') }}"></iframe>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ai_chat.js') }}"></script>
+{% endblock %}

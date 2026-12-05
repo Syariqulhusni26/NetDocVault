@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+
+{% block title %}{{ _('Status & Pengaturan AI - NetDocVault') }}{% endblock %}
+
+{% block content %}
+{% set ai_admin_actions %}
+<div style="display: flex; gap: 10px; flex-wrap: wrap;">
+  <form method="POST" action="{{ url_for('ai.admin_page') }}"
+        data-confirm="{{ _('Reindex seluruh dokumen aktif yang diizinkan? Proses akan berjalan di latar belakang melalui worker.') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="reindex_all">
+    <button type="submit" class="btn btn-primary">
+      <img src="{{ url_for('static', filename='icons/layers.svg') }}" alt="" style="width: 16px; height: 16px; filter: brightness(0) invert(1);">
+      <span>{{ _('Reindex Semua Dokumen') }}</span>
+    </button>
+  </form>
+  <a href="{{ url_for('ai.admin_page') }}" class="btn btn-secondary">
+    <img src="{{ url_for('static', filename='icons/rotate-ccw.svg') }}" alt="" style="width: 16px; height: 16px;">
+    <span>{{ _('Muat Ulang Status') }}</span>
+  </a>
+</div>
+{% endset %}
+
+{{ page_header(
+    _('Pengaturan & Status Asisten AI'),
+    _('Pemantauan kesehatan layanan on-premise (Ollama, Qdrant, Worker), statistik penggunaan, dan celah dokumentasi'),
+    actions=ai_admin_actions,
+    short_title=_('Pengaturan AI')
+) }}
+
+<!-- Feature Flag & Privacy Mode Banner -->
+<div class="card card-static fade-in" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span style="font-weight: 700; font-size: 1rem;">{{ _('Status Fitur AI (AI_ENABLED)') }}</span>
+      {% if ai_status.ai_enabled %}
+      <span class="chip chip-green">{{ _('AKTIF') }}</span>
+      {% else %}
+      <span class="chip chip-gray">{{ _('NONAKTIF (Default Aman)') }}</span>
+      {% endif %}
+      {% if ai_status.cloud_enabled %}
+      <span class="chip chip-red">{{ _('Mode Cloud Opsional Aktif (Terbatas/Rahasia Diblokir)') }}</span>
+      {% else %}
+      <span class="chip chip-blue">{{ _('Sepenuhnya On-Premise (Local-First)') }}</span>
+      {% endif %}
+    </div>
+    <p class="text-xs text-muted" style="margin: 6px 0 0;">
+      {{ _('Nilai AI_ENABLED dikontrol via environment variable (.env / Docker Compose). Aplikasi utama tetap beroperasi normal walaupun layanan AI mati.') }}
+    </p>
+  </div>
+</div>
+
+<!-- Service Health Cards -->
+<div class="stats-grid-top stats-grid-3" style="margin-bottom: 24px;">
+  {% set ollama = ai_status.services.ollama %}
+  <div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <span class="stat-card-label">Ollama (LLM &amp; Embedding)</span>
+      <span class="chip {{ 'chip-green' if ollama.healthy else ('chip-gray' if ollama.status == 'disabled' else 'chip-red') }}">
+        {{ ollama.status | upper }}
+      </span>
+    </div>
+    <div style="font-weight: 700; font-size: 0.95rem; word-break: break-all;">{{ ai_status.ollama_url }}</div>
+    <div class="text-xs text-muted" style="margin-top: 6px;">
+      LLM: <code>{{ ai_status.llm_model }}</code> &middot; Embed: <code>{{ ai_status.embedding_model }}</code>
+    </div>
+    <div class="text-xs text-muted" style="margin-top: 4px; word-break: break-word;">
+      {{ ollama.detail }}
+      {% if ollama.latency_ms is not none %}({{ ollama.latency_ms }} ms){% endif %}
+    </div>
+    {% if ollama.models %}
+    <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px;">
+      {% for m in ollama.models[:6] %}
+      <span class="chip chip-gray text-xs">{{ m }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% set qdrant = ai_status.services.qdrant %}
+  <div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <span class="stat-card-label">Qdrant Vector DB</span>
+      <span class="chip {{ 'chip-green' if qdrant.healthy else ('chip-gray' if qdrant.status == 'disabled' else 'chip-red') }}">
+        {{ qdrant.status | upper }}
+      </span>
+    </div>
+    <div style="font-weight: 700; font-size: 0.95rem; word-break: break-all;">{{ ai_status.qdrant_url }}</div>
+    <div class="text-xs text-muted" style="margin-top: 6px;">
+      Collection: <code>{{ ai_status.qdrant_collection }}</code>
+    </div>
+    <div class="text-xs text-muted" style="margin-top: 4px; word-break: break-word;">
+      {{ qdrant.detail }}
+      {% if qdrant.latency_ms is not none %}({{ qdrant.latency_ms }} ms){% endif %}
+    </div>
+  </div>
+
+  {% set reranker = ai_status.services.reranker %}
+  <div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <span class="stat-card-label">{{ _('Worker & Reranker') }}</span>
+      <span class="chip {{ 'chip-green' if reranker.healthy and ai_status.reranker_enabled else 'chip-gray' }}">
+        {{ 'RERANK ON' if ai_status.reranker_enabled else 'RERANK OFF' }}
+      </span>
+    </div>
+    <div style="font-weight: 700; font-size: 1.15rem;">
+      {{ ai_status.stats.indexed_docs }} / {{ ai_status.stats.total_active_docs }} {{ _('Dokumen Terindeks') }}
+    </div>
+    <div class="text-xs text-muted" style="margin-top: 6px;">
+      {{ _('Antri') }}: {{ ai_status.stats.jobs.queued }} &middot;
+      {{ _('Proses') }}: {{ ai_status.stats.jobs.processing }} &middot;
+      {{ _('Gagal') }}: {{ ai_status.stats.jobs.failed }} &middot;
+      {{ _('Tanpa Teks') }}: {{ ai_status.stats.jobs.no_text }}
+    </div>
+  </div>
+</div>
+
+<!-- Usage & Quality Statistics -->
+<div class="stats-grid-top stats-grid-3" style="margin-bottom: 24px;">
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Pertanyaan (7 Hari Terakhir)') }}</span>
+    <div class="stat-card-number">{{ ai_status.stats.queries_7d }}</div>
+    <div class="text-xs text-muted">{{ _('Rata-rata %(rate)s pertanyaan / hari', rate=ai_status.stats.queries_per_day) }}</div>
+  </div>
+
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Rasio Penolakan (Refusal Rate)') }}</span>
+    <div class="stat-card-number">{{ ai_status.stats.refusal_rate }}%</div>
+    <div class="text-xs text-muted">{{ ai_status.stats.refused_messages }} / {{ ai_status.stats.messages }} {{ _('jawaban ditolak') }}</div>
+  </div>
+
+  <div class="card fade-in">
+    <span class="stat-card-label">{{ _('Umpan Balik Negatif') }}</span>
+    <div class="stat-card-number" style="color: var(--accent);">{{ ai_status.stats.negative_feedback }}</div>
+    <div class="text-xs text-muted">{{ _('Total percakapan tersimpan: %(cnt)d', cnt=ai_status.stats.conversations) }}</div>
+  </div>
+</div>
+
+<!-- Per-Document Quick Reindex + Configuration Form -->
+<div class="card card-static fade-in" style="margin-bottom: 24px;">
+  <h2 class="section-title" style="margin-bottom: 6px;">{{ _('Reindex Per Dokumen & Konfigurasi AI') }}</h2>
+  <p class="text-xs text-muted" style="margin-bottom: 18px;">
+    {{ _('Setiap perubahan pengaturan tercatat otomatis pada Audit Log.') }}
+  </p>
+
+  {% if all_indexable_docs %}
+  <form method="POST" action="{{ url_for('ai.admin_page') }}"
+        style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; padding: 14px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border); margin-bottom: 20px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="reindex_doc">
+    <div style="flex: 1; min-width: 220px;">
+      <label for="reindexDocSelect" class="form-label text-xs">{{ _('Reindex Satu Dokumen Tertentu') }}</label>
+      <select id="reindexDocSelect" name="document_id" class="form-control">
+        {% for d in all_indexable_docs %}
+        <option value="{{ d.id }}">{{ d.title }} (v{{ d.current_version.version_number if d.current_version else 1 }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-ink" style="min-height: 44px;">{{ _('Reindex Dokumen Ini') }}</button>
+  </form>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('ai.admin_page') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save_settings">
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+      <div class="form-group">
+        <label for="llm_model" class="form-label">{{ _('Model LLM Aktif (Ollama)') }}</label>
+        <select id="llm_model" name="llm_model" class="form-control">
+          {% if ai_status.llm_model and ai_status.llm_model not in installed_llm_models %}
+          <option value="{{ ai_status.llm_model }}" selected>{{ ai_status.llm_model }} ({{ _('Aktif Saat Ini') }})</option>
+          {% endif %}
+          {% if installed_llm_models %}
+          <optgroup label="{{ _('Model Terpasang di Ollama') }}">
+            {% for m in installed_llm_models %}
+            <option value="{{ m }}" {{ 'selected' if ai_status.llm_model == m else '' }}>{{ m }} ({{ _('Terpasang') }})</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+          {% if recommended_uninstalled %}
+          <optgroup label="{{ _('Rekomendasi CPU (Perlu Diunduh Dahulu)') }}">
+            {% for rec in recommended_uninstalled %}
+            <option value="{{ rec.name }}" {{ 'selected' if ai_status.llm_model == rec.name else '' }}>{{ rec.label }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+        </select>
+        <div class="text-xs text-muted" style="margin-top: 4px;">
+          {{ _('Perubahan model langsung berlaku pada pertanyaan berikutnya tanpa restart container.') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="custom_llm_model" class="form-label">{{ _('Tag Model Kustom (Opsional)') }}</label>
+        <input type="text" id="custom_llm_model" name="custom_llm_model" class="form-control"
+               placeholder="{{ _('Contoh: gemma3:4b atau qwen2.5:7b-instruct') }}">
+        <div class="text-xs text-muted" style="margin-top: 4px;">
+          {{ _('Isi jika ingin memakai nama model lain yang sudah terpasang di Ollama.') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="relevance_threshold" class="form-label">{{ _('Ambang Relevansi (0.0 – 1.0)') }}</label>
+        <input type="number" step="0.01" min="0" max="1" id="relevance_threshold" name="relevance_threshold"
+               class="form-control" value="{{ ai_status.relevance_threshold }}">
+      </div>
+
+      <div class="form-group">
+        <label for="retention_days" class="form-label">{{ _('Retensi Teks Pertanyaan (Hari)') }}</label>
+        <input type="number" min="1" max="3650" id="retention_days" name="retention_days"
+               class="form-control" value="{{ ai_status.retention_days }}">
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding: 14px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border);">
+      <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+        <input type="checkbox" name="store_query_text" style="margin-top: 3px; width: 18px; height: 18px;" {{ 'checked' if ai_status.store_query_text else '' }}>
+        <div>
+          <div style="font-weight: 600; font-size: 0.92rem;">{{ _('Simpan teks pertanyaan untuk analisis celah dokumentasi') }}</div>
+          <div class="text-xs text-muted">{{ _('Jika dimatikan, hanya metadata status dan ID dokumen sitasi yang dicatat.') }}</div>
+        </div>
+      </label>
+
+      <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+        <input type="checkbox" name="cloud_enabled" style="margin-top: 3px; width: 18px; height: 18px;" {{ 'checked' if ai_status.cloud_enabled else '' }}>
+        <div>
+          <div style="font-weight: 600; font-size: 0.92rem; color: var(--accent);">{{ _('Aktifkan Provider Cloud Opsional (OpenAI-Compatible)') }}</div>
+          <div class="text-xs text-muted">{{ _('PERINGATAN: Mengirim potongan konteks dokumen Publik/Internal ke API eksternal. Dokumen berklasifikasi Terbatas dan Rahasia TETAP DIBLOKIR total.') }}</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="form-actions" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+      <button type="submit" class="btn btn-primary">{{ _('Simpan Pengaturan AI') }}</button>
+    </div>
+  </form>
+
+  <form method="POST" action="{{ url_for('ai.admin_page') }}"
+        style="margin-top: 18px; padding: 14px; background-color: var(--card-soft); border-radius: var(--radius-card-sm); border: 1px solid var(--border);">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="pull_model">
+    <div style="font-weight: 600; font-size: 0.94rem; margin-bottom: 10px;">{{ _('Unduh Model Ollama Baru') }}</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+      <div style="flex: 1 1 260px;">
+        <label for="pull_model_name" class="form-label text-xs">{{ _('Pilih Preset CPU') }}</label>
+        <select id="pull_model_name" name="pull_model_name" class="form-control">
+          {% for rec in recommended_models %}
+          <option value="{{ rec.name }}">{{ rec.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex: 1 1 200px;">
+        <label for="custom_pull_model" class="form-label text-xs">{{ _('Atau Tag Model Lain') }}</label>
+        <input type="text" id="custom_pull_model" name="custom_pull_model" class="form-control"
+               placeholder="{{ _('Contoh: llama3.2:3b') }}">
+      </div>
+      <label style="display: flex; align-items: center; gap: 6px; padding-bottom: 10px; cursor: pointer;">
+        <input type="checkbox" name="activate_after_pull" checked style="width: 16px; height: 16px;">
+        <span class="text-xs">{{ _('Langsung aktifkan') }}</span>
+      </label>
+      <button type="submit" class="btn btn-ink" style="min-height: 44px;">{{ _('Unduh Model') }}</button>
+    </div>
+    <div class="text-xs text-muted" style="margin-top: 6px;">
+      {{ _('Proses unduh membutuhkan koneksi internet pada host Ollama dan bisa memakan waktu 1–5 menit tergantung ukuran model.') }}
+    </div>
+  </form>
+
+  <form method="POST" action="{{ url_for('ai.admin_page') }}" style="margin-top: 12px;"
+        data-confirm="{{ _('Hapus riwayat percakapan yang melebihi batas retensi hari?') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="purge_expired">
+    <button type="submit" class="btn btn-sm btn-secondary">{{ _('Bersihkan Riwayat Kedaluwarsa') }}</button>
+  </form>
+</div>
+
+<!-- Unanswered Questions (Documentation Gaps) -->
+{% if current_user.has_permission('ai.lihat_semua_riwayat') %}
+<div class="card card-static table-responsive-cards fade-in" style="margin-bottom: 24px;">
+  <h2 class="section-title" style="margin-bottom: 6px;">{{ _('Pertanyaan yang Tidak Terjawab') }}</h2>
+  <p class="text-xs text-muted" style="margin-bottom: 14px;">
+    {{ _('Daftar pertanyaan yang ditolak karena tidak ditemukan pada dokumen aktif — berguna untuk mendeteksi celah dokumentasi IT.') }}
+  </p>
+  {% if unanswered_questions %}
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ _('Waktu') }}</th>
+          <th>{{ _('Pengguna') }}</th>
+          <th>{{ _('Bahasa') }}</th>
+          <th>{{ _('Pertanyaan') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in unanswered_questions %}
+        <tr>
+          <td data-label="{{ _('Waktu') }}" style="font-size: 0.85rem;">{{ item.created_at.strftime('%d/%m/%Y %H:%M') if item.created_at else '-' }}</td>
+          <td data-label="{{ _('Pengguna') }}">{{ item.user.full_name if item.user else '-' }}</td>
+          <td data-label="{{ _('Bahasa') }}"><span class="chip chip-gray text-xs">{{ item.language | upper }}</span></td>
+          <td data-label="{{ _('Pertanyaan') }}" style="word-break: break-word;">{{ item.question }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ empty_state(_('Belum ada pertanyaan yang ditolak.'), 'check') }}
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Failed Jobs Table -->
+<div class="card card-static table-responsive-cards fade-in" style="margin-bottom: 24px;">
+  <h2 class="section-title" style="margin-bottom: 14px;">{{ _('Daftar Job Ingestion Gagal') }}</h2>
+  {% if failed_jobs %}
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>{{ _('Dokumen') }}</th>
+          <th>{{ _('Kode Error') }}</th>
+          <th>{{ _('Pesan') }}</th>
+          <th>{{ _('Percobaan') }}</th>
+          <th style="text-align: right;">{{ _('Aksi') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in failed_jobs %}
+        <tr>
+          <td data-label="ID">#{{ job.id }}</td>
+          <td data-label="{{ _('Dokumen') }}">{{ job.document.title if job.document else job.document_id }}</td>
+          <td data-label="{{ _('Kode Error') }}"><code>{{ job.error_code or '-' }}</code></td>
+          <td data-label="{{ _('Pesan') }}" style="word-break: break-word;">{{ job.error_message or '-' }}</td>
+          <td data-label="{{ _('Percobaan') }}">{{ job.attempts }}</td>
+          <td data-label="{{ _('Aksi') }}" style="text-align: right;">
+            <form method="POST" action="{{ url_for('ai.admin_page') }}" style="display: inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="retry_job">
+              <input type="hidden" name="job_id" value="{{ job.id }}">
+              <button type="submit" class="btn btn-sm btn-secondary">{{ _('Coba Lagi') }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ empty_state(_('Tidak ada job ingestion yang gagal saat ini.'), 'check') }}
+  {% endif %}
+</div>
+
+<!-- No-Text Jobs Table -->
+{% if no_text_jobs %}
+<div class="card card-static table-responsive-cards fade-in">
+  <h2 class="section-title" style="margin-bottom: 14px;">{{ _('Dokumen Tanpa Teks Terdeteksi (no_text)') }}</h2>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>{{ _('Dokumen') }}</th>
+          <th>{{ _('Status') }}</th>
+          <th style="text-align: right;">{{ _('Aksi') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in no_text_jobs %}
+        <tr>
+          <td data-label="ID">#{{ job.id }}</td>
+          <td data-label="{{ _('Dokumen') }}">{{ job.document.title if job.document else job.document_id }}</td>
+          <td data-label="{{ _('Status') }}"><span class="chip chip-yellow">{{ _('Tanpa Teks') }}</span></td>
+          <td data-label="{{ _('Aksi') }}" style="text-align: right;">
+            <form method="POST" action="{{ url_for('ai.admin_page') }}" style="display: inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="retry_job">
+              <input type="hidden" name="job_id" value="{{ job.id }}">
+              <button type="submit" class="btn btn-sm btn-secondary">{{ _('Coba Lagi') }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

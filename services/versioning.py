@@ -97,6 +97,12 @@ def save_new_version(document, file_storage, change_note, user):
     document.current_version_id = version.id
     db.session.commit()
 
+    try:
+        from app.ai.ingestion.triggers import enqueue_ingestion_job_safe
+        enqueue_ingestion_job_safe(document, version, force_requeue=True)
+    except Exception:
+        pass
+
     return version
 
 
@@ -136,6 +142,12 @@ def rollback_to_version(document, target_version, user):
 
     document.current_version_id = version.id
     db.session.commit()
+
+    try:
+        from app.ai.ingestion.triggers import enqueue_ingestion_job_safe
+        enqueue_ingestion_job_safe(document, version, force_requeue=True)
+    except Exception:
+        pass
 
     return version
 

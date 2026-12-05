@@ -8,7 +8,12 @@ from services.audit import (
     get_heatmap_data, export_logs_csv, utc_now
 )
 from services.permissions import (
-    permission_required, set_role_permission, set_user_permission_override
+    permission_required,
+    set_role_permission,
+    set_user_permission_override,
+    get_user_access_profile,
+    save_user_access_profile,
+    get_user_access_summary,
 )
 
 api_bp = Blueprint('api', __name__, url_prefix='/api')
@@ -175,6 +180,60 @@ def update_user_permission():
     if success:
         return jsonify({'status': 'success', 'user_id': user_id, 'perm_code': perm_code, 'override': override})
     return jsonify({'status': 'error', 'message': 'Gagal memperbarui izin pengguna'}), 404
+
+
+@api_bp.route('/permissions/user/<int:user_id>', methods=['GET'])
+@login_required
+@permission_required('manage_permissions')
+def get_user_permissions_detail(user_id):
+    """Return grouped permission overrides and clearance details for a user."""
+    profile = get_user_access_profile(user_id)
+    if not profile:
+        return jsonify({'status': 'error', 'message': 'Pengguna tidak ditemukan'}), 404
+    return jsonify({'status': 'success', **profile})
+
+
+@api_bp.route('/permissions/user/bulk', methods=['POST'])
+@login_required
+@permission_required('manage_permissions')
+def save_user_permissions_bulk():
+    """Atomically save per-user permission overrides and AI clearance level from modal."""
+    data = request.get_json(silent=True) or {}
+    user_id = data.get('user_id')
+    overrides = data.get('overrides') or {}
+    clearance_level = data.get('clearance_level')
+
+    if not user_id or not isinstance(overrides, dict):
+        return jsonify({'status': 'error', 'message': 'Parameter tidak valid'}), 400
+
+    try:
+        uid = int(user_id)
+    except (TypeError, ValueError):
+        return jsonify({'status': 'error', 'message': 'ID pengguna tidak valid'}), 400
+
+    ok, msg = save_user_access_profile(
+        uid,
+        overrides,
+        clearance_level=clearance_level,
+        actor_user=current_user,
+        ip_address=request.remote_addr or '',
+    )
+    if not ok:
+        return jsonify({'status': 'error', 'message': msg}), 400
+
+    target_user = db.session.get(User, uid)
+    summary_rows = get_user_access_summary([target_user])
+    row = summary_rows[0] if summary_rows else {'allow_count': 0, 'deny_count': 0, 'clearance_level': 1}
+
+    return jsonify({
+        'status': 'success',
+        'user_id': uid,
+        'summary': {
+            'allow_count': row['allow_count'],
+            'deny_count': row['deny_count'],
+            'clearance_level': row['clearance_level'],
+        },
+    })
 
 
 @api_bp.route('/export/audit-log')

@@ -79,3 +79,29 @@ Dokumen ini menjadi acuan baku penerjemahan istilah teknis, navigasi, dan operas
 | Konfirmasi | Confirmation |
 | Bahasa diubah ke Indonesia | Language changed to Indonesian |
 | Bahasa diubah ke Inggris | Language changed to English |
+
+---
+
+## 5. Asisten AI Dokumen (RAG)
+
+| Bahasa Indonesia (ID) | Bahasa Inggris (EN) | Catatan / Konteks |
+|---|---|---|
+| Asisten AI | AI Assistant | Item navigasi utama |
+| Asisten AI Dokumen | AI Document Assistant | Judul halaman chat |
+| Pengaturan AI | AI Settings | Navigasi & halaman admin AI |
+| Status & Pengaturan AI | AI Status & Settings | Judul header administrasi AI |
+| Percakapan Baru | New Conversation | Tombol reset/percakapan baru |
+| Riwayat Percakapan | Conversation History | Daftar sesi percakapan pengguna |
+| Asisten AI sedang tidak tersedia | AI Assistant is currently unavailable | Status fail-closed saat AI nonaktif atau layanan down |
+| Bersumber dari dokumen | Sourced from documents | Badge jawaban yang tervalidasi dari dokumen aktif |
+| Tidak ditemukan di dokumen | Not found in documents | Badge penolakan deterministik |
+| Buka dokumen | Open document | Aksi kartu sitasi untuk membuka viewer/detail |
+| Salin sitasi | Copy citation | Aksi menyalin teks sitasi ke clipboard |
+| Versi saat itu: vX, sekarang vY | Version then: vX, now vY | Penanda snapshot sitasi jika dokumen telah diperbarui |
+| Halaman mengacu PDF hasil konversi | Pages refer to converted PDF | Keterangan halaman turunan LibreOffice untuk DOCX/XLSX |
+| Pertanyaan yang Tidak Terjawab | Unanswered Questions | Daftar pertanyaan yang ditolak pada panel Admin AI |
+| Bersihkan Riwayat Kedaluwarsa | Purge Expired History | Tombol pembersihan riwayat sesuai kebijakan retensi |
+| Klasifikasi Dokumen | Document Classification | `Publik`, `Internal`, `Terbatas`, `Rahasia` |
+| Izinkan Pengindeksan AI | Allow AI Indexing | Flag `ai_indexable` per dokumen |
+| Reindex Dokumen Ini | Reindex This Document | Memicu antrean ulang `ingestion_jobs` |
+

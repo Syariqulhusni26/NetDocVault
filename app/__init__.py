@@ -2,6 +2,8 @@ import os
 import logging
 from urllib.parse import urlparse
 from logging.handlers import RotatingFileHandler
+from sqlalchemy import event, text
+from sqlalchemy.engine import Engine
 from flask import Flask, redirect, url_for, send_from_directory, render_template, request, flash, make_response, jsonify
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
@@ -10,13 +12,15 @@ from flask_limiter.util import get_remote_address
 from flask_babel import Babel, lazy_gettext as _l
 from flask_login import current_user
 from config import Config
-from models import db, login_manager, User, Category
+from models import db, login_manager, User
 from services.i18n import (
     select_locale, get_current_lang, time_ago, format_filesize,
     format_number, translate_action, translate_category,
     translate_permission_name, translate_permission_desc,
     get_js_translations
 )
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
 csrf = CSRFProtect()
 migrate = Migrate()
@@ -29,8 +33,24 @@ limiter = Limiter(
 )
 
 
+@event.listens_for(Engine, 'connect')
+def _configure_sqlite_pragma(dbapi_connection, connection_record):
+    """Enable SQLite WAL mode, busy timeout 5000ms, and foreign keys for web+worker concurrency."""
+    module_name = type(dbapi_connection).__module__
+    if 'sqlite' not in module_name:
+        return
+    try:
+        cursor = dbapi_connection.cursor()
+        cursor.execute('PRAGMA busy_timeout=5000;')
+        cursor.execute('PRAGMA foreign_keys=ON;')
+        cursor.execute('PRAGMA journal_mode=WAL;')
+        cursor.close()
+    except Exception:
+        pass
+
+
 def create_app(config_class=Config):
-    app = Flask(__name__)
+    app = Flask(__name__, root_path=BASE_DIR)
     app.config.from_object(config_class)
     config_class.init_app(app)
 
@@ -53,7 +73,7 @@ def create_app(config_class=Config):
         except Exception:
             pass
 
-    # Context Processors for i18n
+    # Context Processors for i18n & feature flags
     @app.context_processor
     def inject_i18n():
         current_lang = get_current_lang()
@@ -61,6 +81,7 @@ def create_app(config_class=Config):
             'current_locale': current_lang,
             'available_languages': app.config.get('LANGUAGES', ['id', 'en']),
             'i18n_json': get_js_translations(),
+            'ai_enabled': bool(app.config.get('AI_ENABLED', False)),
             'time_ago': time_ago,
             'format_filesize': format_filesize,
             'format_number': format_number,
@@ -111,6 +132,7 @@ def create_app(config_class=Config):
     from routes.documents import documents_bp
     from routes.admin import admin_bp
     from routes.api import api_bp
+    from app.ai.routes import ai_bp
 
     # Rate limit on login POST
     if app.config.get('RATELIMIT_ENABLED', True):
@@ -120,6 +142,22 @@ def create_app(config_class=Config):
     app.register_blueprint(documents_bp)
     app.register_blueprint(admin_bp, url_prefix=app.config.get('ADMIN_URL_PREFIX', '/management'))
     app.register_blueprint(api_bp)
+    app.register_blueprint(ai_bp)
+
+    # Container / Load-Balancer Healthcheck (never depends on Ollama/Qdrant)
+    @app.route('/health')
+    def healthcheck():
+        try:
+            db.session.execute(text('SELECT 1'))
+            db_ok = True
+        except Exception:
+            db_ok = False
+        status_code = 200 if db_ok else 503
+        return jsonify({
+            'status': 'ok' if db_ok else 'error',
+            'database': 'ok' if db_ok else 'error',
+            'ai_enabled': bool(app.config.get('AI_ENABLED', False)),
+        }), status_code
 
     # Avatar serving route
     @app.route('/storage/avatars/<filename>')
@@ -228,20 +266,20 @@ def create_app(config_class=Config):
         db.session.rollback()
         return render_template('errors/500.html'), 500
 
-    # Ensure tables and seed data exist (outside test suite)
+    # Ensure tables and seed data exist ONLY for brand-new empty databases (outside test suite)
     if not app.testing:
         with app.app_context():
-            db.create_all()
             try:
-                from seed import seed_initial_data
-                if User.query.first() is None:
+                from sqlalchemy import inspect
+                inspector = inspect(db.engine)
+                if not inspector.has_table('users'):
+                    db.create_all()
+                    from seed import seed_initial_data
                     seed_initial_data()
+                    if not inspector.has_table('alembic_version'):
+                        from flask_migrate import stamp
+                        stamp()
             except Exception as e:
-                app.logger.warning(f"Initial seed check skipped or failed: {e}")
+                app.logger.warning(f"Initial DB bootstrap check skipped or failed: {e}")
 
     return app
-
-
-if __name__ == '__main__':
-    app = create_app()
-    app.run(host='0.0.0.0', port=5000, debug=True)

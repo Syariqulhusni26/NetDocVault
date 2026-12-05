@@ -1,279 +1,310 @@
 {% extends "base.html" %}
-{% from "_macros.html" import page_header %}
+{% from "_macros.html" import page_header, user_avatar %}
 
-{% block title %}{{ _('Hak Akses & Permission Matrix - NetDocVault') }}{% endblock %}
+{% block title %}{{ _('Hak Akses & Kontrol Pengguna - NetDocVault') }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/permissions.css') }}">
+{% endblock %}
 
 {% block content %}
-<!-- Page Header (Flows normally in content) -->
-{{ page_header(_('Hak Akses & Matriks Izin'), _('Pengaturan hak akses berbasis peran (RBAC) dan izin operasional sistem'), short_title=_('Hak Akses')) }}
+{{ page_header(
+_('Hak Akses & Kontrol Pengguna'),
+_('Atur izin operasional masing-masing pengguna secara rapi lewat pop-up serta kelola hak akses bawaan peran (RBAC).'),
+short_title=_('Hak Akses')
+) }}
 
-<!-- Role Permission Matrix Card -->
-<div class="card card-static fade-in" style="margin-bottom: 32px;">
-  <!-- Desktop Table (> 1024px) -->
-  <div class="table-container permissions-desktop-table">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>{{ _('Kode Izin & Nama') }}</th>
-          <th>{{ _('Deskripsi Fungsi') }}</th>
-          <th style="text-align: center; width: 140px;">{{ _('User (Staf)') }}</th>
-          <th style="text-align: center; width: 140px;">{{ _('Admin (IT Lead)') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in matrix %}
-        {% set p = row.permission %}
-        <tr>
-          <td data-label="{{ _('Nama Izin') }}">
-            <div style="font-weight: 700; font-size: 0.95rem;">{{ p.code | translate_permission_name(p.name) }}</div>
-            <code class="font-mono text-xs" style="color: var(--primary);">{{ p.code }}</code>
-          </td>
-          <td data-label="{{ _('Deskripsi') }}" style="font-size: 0.88rem; color: var(--text-secondary);">
-            {{ p.code | translate_permission_desc(p.description) }}
-          </td>
-          <!-- User Role Toggle -->
-          <td data-label="User" style="text-align: center;">
-            <label class="toggle-switch">
-              <input type="checkbox"
-                     data-role="user"
-                     data-perm="{{ p.code }}"
-                     {{ 'checked' if row.roles.user else '' }}
-                     onchange="handlePermissionToggle(this)">
-              <span class="toggle-slider"></span>
-            </label>
-          </td>
-          <!-- Admin Role Toggle -->
-          <td data-label="Admin" style="text-align: center;">
-            <label class="toggle-switch">
-              <input type="checkbox"
-                     data-role="admin"
-                     data-perm="{{ p.code }}"
-                     {{ 'checked' if row.roles.admin else '' }}
-                     {{ 'disabled' if p.code == 'manage_permissions' else '' }}
-                     onchange="handlePermissionToggle(this)">
-              <span class="toggle-slider"></span>
-            </label>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Mobile & Tablet Accordion (<= 1024px) -->
-  <div class="permissions-mobile-accordion">
-    <!-- Role Switcher Buttons -->
-    <div style="display: flex; gap: 8px; margin-bottom: 16px; background-color: var(--card-soft); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border);">
-      <button type="button" class="btn btn-sm btn-ink" id="tabBtnUser" style="flex: 1;" onclick="switchPermRole('user')">
-        {{ _('Peran Staf (User)') }}
-      </button>
-      <button type="button" class="btn btn-sm btn-secondary" id="tabBtnAdmin" style="flex: 1;" onclick="switchPermRole('admin')">
-        {{ _('Peran Admin (IT Lead)') }}
-      </button>
-    </div>
-
-    <!-- User Role Cards -->
-    <div id="panelPermUser">
-      {% for row in matrix %}
-      {% set p = row.permission %}
-      <div class="card card-soft" style="padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-radius: var(--radius-card-sm);">
-        <div style="flex: 1; min-width: 0;">
-          <div style="font-weight: 700; font-size: 0.92rem; color: var(--text);">{{ p.code | translate_permission_name(p.name) }}</div>
-          <code class="font-mono text-xs" style="color: var(--primary); display: inline-block; margin: 2px 0 4px;">{{ p.code }}</code>
-          <p class="text-xs text-muted" style="margin: 0; line-height: 1.4;">{{ p.code | translate_permission_desc(p.description) }}</p>
-        </div>
-        <div style="flex-shrink: 0; padding-top: 2px;">
-          <label class="toggle-switch">
-            <input type="checkbox"
-                   data-role="user"
-                   data-perm="{{ p.code }}"
-                   {{ 'checked' if row.roles.user else '' }}
-                   onchange="handlePermissionToggle(this)">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <!-- Admin Role Cards -->
-    <div id="panelPermAdmin" style="display: none;">
-      {% for row in matrix %}
-      {% set p = row.permission %}
-      <div class="card card-soft" style="padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-radius: var(--radius-card-sm);">
-        <div style="flex: 1; min-width: 0;">
-          <div style="font-weight: 700; font-size: 0.92rem; color: var(--text);">{{ p.code | translate_permission_name(p.name) }}</div>
-          <code class="font-mono text-xs" style="color: var(--primary); display: inline-block; margin: 2px 0 4px;">{{ p.code }}</code>
-          <p class="text-xs text-muted" style="margin: 0; line-height: 1.4;">{{ p.code | translate_permission_desc(p.description) }}</p>
-        </div>
-        <div style="flex-shrink: 0; padding-top: 2px;">
-          <label class="toggle-switch">
-            <input type="checkbox"
-                   data-role="admin"
-                   data-perm="{{ p.code }}"
-                   {{ 'checked' if row.roles.admin else '' }}
-                   {{ 'disabled' if p.code == 'manage_permissions' else '' }}
-                   onchange="handlePermissionToggle(this)">
-            <span class="toggle-slider"></span>
-          </label>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</div>
-
-<!-- User Overrides Section -->
-<div class="card card-static fade-in">
-  <div style="margin-bottom: 20px;">
-    <h2 class="section-title">{{ _('Override Izin Khusus Pengguna') }}</h2>
-    <span class="text-sm text-muted">{{ _('Terapkan izin atau pemblokiran khusus di luar peran standar') }}</span>
-  </div>
-
-  <div class="filter-form-responsive" style="display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 24px; padding: 18px; background-color: var(--card-soft); border-radius: var(--radius-card-sm);">
-    <div style="flex: 1; min-width: 180px;">
-      <label class="form-label">{{ _('Pilih Pengguna:') }}</label>
-      <select id="overrideUserId" class="form-control">
-        {% for u in users %}
-        <option value="{{ u.id }}">{{ u.full_name }} (@{{ u.username }})</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div style="flex: 1; min-width: 200px;">
-      <label class="form-label">{{ _('Pilih Izin:') }}</label>
-      <select id="overridePermCode" class="form-control">
-        {% for row in matrix %}
-        <option value="{{ row.permission.code }}">{{ row.permission.code | translate_permission_name(row.permission.name) }} ({{ row.permission.code }})</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div style="flex: 1; min-width: 140px;">
-      <label class="form-label">{{ _('Status Override:') }}</label>
-      <select id="overrideStatus" class="form-control">
-        <option value="allow">{{ _('Izinkan (Allow)') }}</option>
-        <option value="deny">{{ _('Tolak (Deny)') }}</option>
-        <option value="reset">{{ _('Reset (Ikuti Role)') }}</option>
-      </select>
-    </div>
-
-    <button type="button" class="btn btn-primary" onclick="saveUserOverride()">
-      {{ _('Simpan Override') }}
+  <!-- Clean Top Tabs -->
+  <div class="perm-tabs-bar fade-in" role="tablist">
+    <button type="button" id="permTabUsers" class="perm-tab-btn active" role="tab">
+      <img src="{{ url_for('static', filename='icons/users.svg') }}" alt="" style="width: 16px; height: 16px;">
+      <span>{{ _('Hak Akses Per Pengguna') }}</span>
+    </button>
+    <button type="button" id="permTabRoles" class="perm-tab-btn" role="tab">
+      <img src="{{ url_for('static', filename='icons/shield.svg') }}" alt="" style="width: 16px; height: 16px;">
+      <span>{{ _('Matriks Bawaan Peran (RBAC)') }}</span>
     </button>
   </div>
 
-  <!-- Active Overrides Table -->
-  {% if overrides %}
-  <div class="table-container table-responsive-cards">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>{{ _('Pengguna') }}</th>
-          <th>{{ _('Izin') }}</th>
-          <th>{{ _('Status Override') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for ov in overrides %}
-        <tr>
-          <td data-label="{{ _('Pengguna') }}"><strong>{{ ov.user.full_name }}</strong> (@{{ ov.user.username }})</td>
-          <td data-label="{{ _('Izin') }}"><code class="font-mono text-xs">{{ ov.permission.code }}</code> ({{ ov.permission.code | translate_permission_name(ov.permission.name) }})</td>
-          <td data-label="{{ _('Status') }}">
-            {% if ov.override == 'allow' %}
-            <span class="chip chip-green">ALLOW</span>
-            {% else %}
-            <span class="chip chip-red">DENY</span>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <!-- TAB 1: Per-User Access Table + Pop-up Action Button -->
+  <div id="permPanelUsers" class="card card-static fade-in">
+    <div class="perm-toolbar">
+      <div class="perm-toolbar-filters">
+        <input type="text" id="permUserSearch" class="form-control perm-search-input"
+          placeholder="{{ _('Cari nama atau username staf...') }}" aria-label="{{ _('Cari pengguna') }}">
+        <select id="permRoleFilter" class="form-control perm-filter-select" aria-label="{{ _('Filter peran') }}">
+          <option value="">{{ _('Semua Peran') }}</option>
+          <option value="user">{{ _('User (Staf)') }}</option>
+          <option value="admin">{{ _('Admin (IT Lead)') }}</option>
+        </select>
+      </div>
+      <span class="chip chip-blue text-xs">
+        {{ _('Total: %(count)d pengguna', count=user_rows|length) }}
+      </span>
+    </div>
+
+    <div class="table-container table-responsive-cards">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ _('Pengguna') }}</th>
+            <th>{{ _('Peran') }}</th>
+            <th>{{ _('Clearance AI') }}</th>
+            <th>{{ _('Izin Khusus (Override)') }}</th>
+            <th style="text-align: right;">{{ _('Pengaturan') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in user_rows %}
+          {% set u = row.user %}
+          <tr class="perm-user-row" data-user-id="{{ u.id }}" data-role="{{ u.role }}"
+            data-search="{{ u.full_name }} {{ u.username }} {{ u.role }}">
+            <td data-label="{{ _('Pengguna') }}">
+              <div class="perm-user-cell">
+                {{ user_avatar(u, size='md') }}
+                <div style="min-width: 0;">
+                  <div
+                    style="font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span>{{ u.full_name }}</span>
+                    {% if u.id == current_user.id %}
+                    <span class="chip chip-blue text-xs">{{ _('Anda') }}</span>
+                    {% endif %}
+                    {% if not u.is_active %}
+                    <span class="chip chip-red text-xs">{{ _('Nonaktif') }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="text-xs text-muted">@{{ u.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td data-label="{{ _('Peran') }}">
+              {% if u.role == 'admin' %}
+              <span class="chip chip-blue" style="font-weight: 700;">ADMIN</span>
+              {% else %}
+              <span class="chip chip-gray">USER</span>
+              {% endif %}
+            </td>
+            <td data-label="{{ _('Clearance AI') }}">
+              {% set cl = row.clearance_level %}
+              <span class="chip chip-gray text-xs js-user-clearance-badge">
+                {% if cl == 0 %}Lv 0 (Publik)
+                {% elif cl == 1 %}Lv 1 (Internal)
+                {% elif cl == 2 %}Lv 2 (Terbatas)
+                {% else %}Lv 3 (Rahasia){% endif %}
+              </span>
+            </td>
+            <td data-label="{{ _('Izin Khusus') }}">
+              <div class="perm-override-badges">
+                {% if row.allow_count == 0 and row.deny_count == 0 %}
+                <span class="chip chip-gray text-xs">{{ _('Ikuti Default Peran') }}</span>
+                {% else %}
+                {% if row.allow_count > 0 %}
+                <span class="chip chip-green text-xs">+{{ row.allow_count }} Allow</span>
+                {% endif %}
+                {% if row.deny_count > 0 %}
+                <span class="chip chip-red text-xs">-{{ row.deny_count }} Deny</span>
+                {% endif %}
+                {% endif %}
+              </div>
+            </td>
+            <td data-label="{{ _('Pengaturan') }}" style="text-align: right;">
+              <button type="button" class="btn btn-sm btn-primary perm-action-btn js-open-user-access"
+                data-user-id="{{ u.id }}">
+                <img src="{{ url_for('static', filename='icons/shield.svg') }}" alt=""
+                  style="width: 15px; height: 15px; filter: brightness(0) invert(1);">
+                <span>{{ _('Atur Hak Akses') }}</span>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+          <tr id="permNoUsersMatch" style="display: none;">
+            <td colspan="5" class="text-sm text-muted" style="text-align: center; padding: 24px;">
+              {{ _('Tidak ada pengguna yang cocok dengan filter pencarian.') }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  {% else %}
-  <p class="text-sm text-muted">{{ _('Belum ada override izin pengguna yang aktif (seluruh pengguna mengikuti peran bawaan).') }}</p>
-  {% endif %}
-</div>
-{% endblock %}
 
-{% block scripts %}
-<script>
-function switchPermRole(role) {
-  const isUser = role === 'user';
-  document.getElementById('panelPermUser').style.display = isUser ? 'block' : 'none';
-  document.getElementById('panelPermAdmin').style.display = isUser ? 'none' : 'block';
-  
-  const btnUser = document.getElementById('tabBtnUser');
-  const btnAdmin = document.getElementById('tabBtnAdmin');
-  if (btnUser && btnAdmin) {
-    btnUser.className = isUser ? 'btn btn-sm btn-ink' : 'btn btn-sm btn-secondary';
-    btnAdmin.className = isUser ? 'btn btn-sm btn-secondary' : 'btn btn-sm btn-ink';
-  }
-}
+  <!-- TAB 2: Role Default Matrix (Grouped & Clean) -->
+  <div id="permPanelRoles" class="card card-static fade-in" style="display: none;">
+    <div style="margin-bottom: 16px;">
+      <h2 class="section-title">{{ _('Matriks Izin Bawaan Peran (RBAC)') }}</h2>
+      <p class="text-sm text-muted" style="margin: 4px 0 0;">
+        {{ _('Izin bawaan untuk setiap peran. Pengecualian per pengguna diatur pada tab Hak Akses Per Pengguna.') }}
+      </p>
+    </div>
 
-function handlePermissionToggle(checkbox) {
-  const role = checkbox.getAttribute('data-role');
-  const permCode = checkbox.getAttribute('data-perm');
-  const enabled = checkbox.checked;
+    <!-- Desktop Table (> 1024px) -->
+    <div class="table-container permissions-desktop-table">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ _('Kode Izin & Nama') }}</th>
+            <th>{{ _('Deskripsi Fungsi') }}</th>
+            <th style="text-align: center; width: 140px;">{{ _('User (Staf)') }}</th>
+            <th style="text-align: center; width: 140px;">{{ _('Admin (IT Lead)') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for grp in grouped_matrix %}
+          <tr>
+            <td colspan="4"
+              style="background-color: var(--card-soft); font-weight: 700; font-size: 0.85rem; color: var(--primary); padding: 10px 14px;">
+              {{ _(grp.label) }}
+            </td>
+          </tr>
+          {% for row in grp['items'] %}
+          {% set p = row.permission %}
+          <tr>
+            <td data-label="{{ _('Nama Izin') }}">
+              <div style="font-weight: 700; font-size: 0.94rem;">{{ p.code | translate_permission_name(p.name) }}</div>
+              <code class="font-mono text-xs" style="color: var(--primary);">{{ p.code }}</code>
+            </td>
+            <td data-label="{{ _('Deskripsi') }}" style="font-size: 0.88rem; color: var(--text-secondary);">
+              {{ p.code | translate_permission_desc(p.description) }}
+            </td>
+            <td data-label="User" style="text-align: center;">
+              <label class="toggle-switch">
+                <input type="checkbox" class="js-role-perm-toggle" data-role="user" data-perm="{{ p.code }}"
+                  {{ 'checked' if row.roles.user else '' }}>
+                <span class="toggle-slider"></span>
+              </label>
+            </td>
+            <td data-label="Admin" style="text-align: center;">
+              <label class="toggle-switch" title="{{ _('Peran Admin memiliki akses penuh secara bawaan') }}">
+                <input type="checkbox" checked disabled>
+                <span class="toggle-slider"></span>
+              </label>
+            </td>
+          </tr>
+          {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  fetch('/api/permissions/role', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCsrfToken()
-    },
-    body: JSON.stringify({
-      role: role,
-      perm_code: permCode,
-      enabled: enabled
-    })
-  })
-  .then(r => r.json())
-  .then(res => {
-    if (res.status === 'success') {
-      window.showToast(`Izin ${permCode} untuk ${role.toUpperCase()} berhasil ${enabled ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
-    } else {
-      checkbox.checked = !enabled; // Revert
-      window.showToast(res.message || 'Gagal memperbarui izin.', 'error');
-    }
-  })
-  .catch(err => {
-    checkbox.checked = !enabled; // Revert
-    window.showToast('Gagal terhubung ke server.', 'error');
-  });
-}
+    <!-- Mobile & Tablet Accordion (<= 1024px) -->
+    <div class="permissions-mobile-accordion">
+      <div
+        style="display: flex; gap: 8px; margin-bottom: 16px; background-color: var(--card-soft); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border);">
+          <button type="button" class="btn btn-sm btn-ink" id="tabBtnUser" style="flex: 1; min-height: 44px;">
+            {{ _('Peran Staf (User)') }}
+          </button>
+            <button type="button" class="btn btn-sm btn-secondary" id="tabBtnAdmin" style="flex: 1; min-height: 44px;">
+              {{ _('Peran Admin (IT Lead)') }}
+            </button>
+      </div>
 
-function saveUserOverride() {
-  const userId = document.getElementById('overrideUserId').value;
-  const permCode = document.getElementById('overridePermCode').value;
-  const status = document.getElementById('overrideStatus').value;
-  const overrideVal = status === 'reset' ? null : status;
+      <div id="panelPermUser">
+        {% for grp in grouped_matrix %}
+        <div class="perm-group-header">{{ _(grp.label) }}</div>
+        {% for row in grp['items'] %}
+        {% set p = row.permission %}
+        <div class="card card-soft"
+          style="padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-radius: var(--radius-card-sm);">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text);">{{ p.code |
+              translate_permission_name(p.name) }}</div>
+            <code class="font-mono text-xs"
+              style="color: var(--primary); display: inline-block; margin: 2px 0 4px;">{{ p.code }}</code>
+            <p class="text-xs text-muted" style="margin: 0; line-height: 1.4;">{{ p.code |
+              translate_permission_desc(p.description) }}</p>
+          </div>
+          <div style="flex-shrink: 0; padding-top: 2px;">
+            <label class="toggle-switch">
+              {{ 'checked' if row.roles.user else '' }}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+        {% endfor %}
+      </div>
 
-  fetch('/api/permissions/user', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': getCsrfToken()
-    },
-    body: JSON.stringify({
-      user_id: userId,
-      perm_code: permCode,
-      override: overrideVal
-    })
-  })
-  .then(r => r.json())
-  .then(res => {
-    if (res.status === 'success') {
-      window.showToast('Override izin pengguna berhasil disimpan.', 'success');
-      setTimeout(() => location.reload(), 800);
-    } else {
-      window.showToast(res.message || 'Gagal menyimpan override.', 'error');
-    }
-  })
-  .catch(() => {
-    window.showToast('Gagal terhubung ke server.', 'error');
-  });
-}
-</script>
-{% endblock %}
+      <div id="panelPermAdmin" style="display: none;">
+        {% for grp in grouped_matrix %}
+        <div class="perm-group-header">{{ _(grp.label) }}</div>
+        {% for row in grp['items'] %}
+        {% set p = row.permission %}
+        <div class="card card-soft"
+          style="padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; border-radius: var(--radius-card-sm);">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text);">{{ p.code |
+              translate_permission_name(p.name) }}</div>
+            <code class="font-mono text-xs"
+              style="color: var(--primary); display: inline-block; margin: 2px 0 4px;">{{ p.code }}</code>
+            <p class="text-xs text-muted" style="margin: 0; line-height: 1.4;">{{ p.code |
+              translate_permission_desc(p.description) }}</p>
+          </div>
+          <div style="flex-shrink: 0; padding-top: 2px;">
+            <label class="toggle-switch">
+              <input type="checkbox" checked disabled>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+        <!-- Pop-Up Modal: Atur Hak Akses Pengguna -->
+        <div id="userAccessModal" class="modal-backdrop perm-modal-backdrop" role="dialog" aria-modal="true"
+          aria-labelledby="modalUserTitle" data-current-user-id="{{ current_user.id }}">
+          <div class="modal-content perm-modal-dialog">
+            <div class="perm-modal-header">
+              <div class="perm-modal-user-meta">
+                <div id="modalUserAvatar" class="perm-modal-avatar">US</div>
+                <div style="min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <h3 id="modalUserTitle" style="font-size: 1.08rem; font-weight: 700; margin: 0;">{{ _('Pengaturan Hak Akses') }}</h3>
+                    <span id="modalUserRoleBadge" class="chip chip-gray text-xs">USER</span>
+                  </div>
+                  <div id="modalUserSubtitle" class="text-xs text-muted">@username</div>
+                </div>
+              </div>
+              <button type="button" id="modalAccessCloseBtn" class="perm-modal-close"
+                aria-label="{{ _('Tutup') }}">&times;</button>
+            </div>
+
+              <div class="perm-modal-controls">
+                <div style="flex: 1; min-width: 190px;">
+                  <label for="modalPermSearch" class="form-label text-xs">{{ _('Cari Izin:') }}</label>
+                  <input type="text" id="modalPermSearch" class="form-control" style="min-height: 44px;"
+                    placeholder="{{ _('Ketik nama atau kode izin...') }}">
+                </div>
+                <div style="min-width: 185px; flex: 0.7;">
+                  <label for="modalClearanceSelect" class="form-label text-xs">{{ _('Clearance Level AI:') }}</label>
+                  <select id="modalClearanceSelect" class="form-control" style="min-height: 44px;">
+                    <option value="0">{{ _('Level 0 — Publik') }}</option>
+                    <option value="1">{{ _('Level 1 — Internal') }}</option>
+                    <option value="2">{{ _('Level 2 — Terbatas') }}</option>
+                    <option value="3">{{ _('Level 3 — Rahasia') }}</option>
+                  </select>
+                </div>
+                <button type="button" id="modalAccessResetBtn" class="btn btn-sm btn-secondary"
+                  style="min-height: 44px;">
+                  {{ _('Reset Default Peran') }}
+                </button>
+              </div>
+
+                <div id="modalPermsContainer" class="perm-modal-body"></div>
+
+                <div class="perm-modal-footer">
+                  <div id="modalOverrideSummary" class="text-xs text-muted" style="font-weight: 600;"></div>
+                  <div class="perm-modal-footer-actions">
+                    <button type="button" id="modalAccessCancelBtn" class="btn btn-secondary">{{ _('Batal') }}</button>
+                    <button type="button" id="modalAccessSaveBtn" class="btn btn-primary">{{ _('Simpan Hak Akses')
+                      }}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endblock %}
+
+            {% block scripts %}
+            <script src="{{ url_for('static', filename='js/permissions.js') }}"></script>
+            {% endblock %}

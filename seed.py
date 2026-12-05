@@ -46,6 +46,11 @@ PERMISSIONS = [
     ('user.kelola', 'Kelola Pengguna', 'admin'),
     ('kategori.kelola', 'Kelola Kategori', 'admin'),
     ('profil.ubah', 'Ubah Profil', 'profil'),
+    # AI Document Assistant (RAG) Permissions
+    ('ai.gunakan', 'Gunakan Asisten AI', 'ai'),
+    ('ai.lihat_riwayat_sendiri', 'Lihat Riwayat AI Sendiri', 'ai'),
+    ('ai.kelola', 'Kelola Asisten AI', 'ai'),
+    ('ai.lihat_semua_riwayat', 'Lihat Semua Riwayat AI', 'ai'),
 ]
 
 # Standard User Operational Permissions
@@ -56,6 +61,7 @@ USER_PERMS = {
     'update_version', 'dokumen.update_versi',
     'download_document', 'dokumen.download',
     'diff_view', 'dokumen.lihat_diff',
+    'ai.gunakan', 'ai.lihat_riwayat_sendiri',
 }
 
 # Standard Categories
@@ -126,7 +132,8 @@ def seed_initial_data():
             full_name='System Administrator',
             role='admin',
             is_active=True,
-            language='id'
+            language='id',
+            clearance_level=3,
         )
         admin.set_password(admin_pass)
         db.session.add(admin)

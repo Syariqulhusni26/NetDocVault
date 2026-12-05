@@ -1,0 +1,55 @@
+# ==============================================================================
+# CPU-Only Override for NetDocVault AI Stack (WSL2 / No-GPU Servers <= 16GB RAM)
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml --profile ai up -d
+# ==============================================================================
+
+services:
+  web:
+    environment:
+      AI_ENABLED: "true"
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-gemma3:4b}
+      AI_RERANKER_ENABLED: "false"
+      AI_TOP_N_CONTEXT: ${AI_TOP_N_CONTEXT:-4}
+      AI_MAX_CONTEXT_TOKENS: ${AI_MAX_CONTEXT_TOKENS:-1500}
+      AI_LLM_MAX_TOKENS: ${AI_LLM_MAX_TOKENS:-512}
+      AI_LLM_TIMEOUT: ${AI_LLM_TIMEOUT:-180}
+      AI_EMBED_TIMEOUT: ${AI_EMBED_TIMEOUT:-120}
+
+  qdrant:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+
+  ollama:
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "5m"
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-8}
+    deploy:
+      resources:
+        limits:
+          cpus: "8.0"
+          memory: 5632M
+
+  ollama-init:
+    environment:
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-gemma3:4b}
+
+  worker:
+    environment:
+      AI_ENABLED: "true"
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-gemma3:4b}
+      AI_EMBED_TIMEOUT: ${AI_EMBED_TIMEOUT:-120}
+      AI_INGEST_TIMEOUT_SEC: "300"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1536M

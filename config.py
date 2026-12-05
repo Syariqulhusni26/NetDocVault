@@ -1,12 +1,13 @@
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
+from app.ai.config import AIConfig
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, '.env'))
 
 
-class Config:
+class Config(AIConfig):
     """Configuration class for NetDocVault Flask Application."""
 
     # Secret key for session management and CSRF protection

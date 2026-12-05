@@ -87,7 +87,16 @@
         </a>
         {% endif %}
 
-        {% set can_admin = current_user.has_permission('manage_permissions') or current_user.has_permission('manage_users') or current_user.has_permission('manage_categories') %}
+        {% if current_user.has_permission('ai.gunakan') %}
+        <a href="{{ url_for('ai.chat_page') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'ai.chat_page' else '' }}"
+           data-tooltip="{{ _('Asisten AI') }}">
+          <img src="{{ url_for('static', filename='icons/sparkles.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Asisten AI') }}</span>
+        </a>
+        {% endif %}
+
+        {% set can_admin = current_user.has_permission('manage_permissions') or current_user.has_permission('manage_users') or current_user.has_permission('manage_categories') or current_user.has_permission('ai.kelola') %}
         {% if can_admin %}
         <div class="nav-section-label">{{ _('PENGATURAN') }}</div>
 
@@ -115,6 +124,15 @@
            data-tooltip="{{ _('Kategori') }}">
           <img src="{{ url_for('static', filename='icons/tag.svg') }}" alt="" class="nav-icon">
           <span class="nav-text">{{ _('Kategori') }}</span>
+        </a>
+        {% endif %}
+
+        {% if current_user.has_permission('ai.kelola') %}
+        <a href="{{ url_for('ai.admin_page') }}"
+           class="nav-item {{ 'active' if request.endpoint == 'ai.admin_page' else '' }}"
+           data-tooltip="{{ _('Pengaturan AI') }}">
+          <img src="{{ url_for('static', filename='icons/sparkles.svg') }}" alt="" class="nav-icon">
+          <span class="nav-text">{{ _('Pengaturan AI') }}</span>
         </a>
         {% endif %}
         {% endif %}
@@ -259,8 +277,8 @@
     </div>
   </div>
 
-  <!-- Mobile Floating Action Button (FAB) for Upload -->
-  {% if current_user.is_authenticated and current_user.has_permission('upload_document') %}
+  <!-- Mobile Floating Action Button (FAB) for Upload (hidden on AI chat page to keep input clear) -->
+  {% if current_user.is_authenticated and current_user.has_permission('upload_document') and request.endpoint != 'ai.chat_page' %}
   <a href="{{ url_for('documents.upload') }}" class="mobile-fab" aria-label="{{ _('Upload Dokumen') }}" title="{{ _('Upload Dokumen Baru') }}">
     <img src="{{ url_for('static', filename='icons/plus.svg') }}" alt="" style="width: 24px; height: 24px; filter: brightness(0) invert(1);">
   </a>

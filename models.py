@@ -31,6 +31,7 @@ class User(UserMixin, db.Model):
     avatar_path = db.Column(db.String(255), nullable=True)
     theme_preference = db.Column(db.String(10), default='system')  # 'system', 'light', 'dark'
     language = db.Column(db.String(10), default='id', nullable=False, server_default='id')  # 'id', 'en'
+    clearance_level = db.Column(db.Integer, nullable=False, default=1, server_default='1')  # 0=publik..3=rahasia
     created_at = db.Column(db.DateTime, default=utc_now)
 
     documents = db.relationship('Document', backref='creator', lazy='dynamic',
@@ -87,7 +88,11 @@ class User(UserMixin, db.Model):
             'manage_permissions': ['manage_permissions', 'user.kelola'],
             'profil.ubah': ['profil.ubah'],
             'export_audit_log': ['export_audit_log', 'audit.lihat', 'view_audit_log'],
-            'bypass_category_restrictions': ['bypass_category_restrictions']
+            'bypass_category_restrictions': ['bypass_category_restrictions'],
+            'ai.gunakan': ['ai.gunakan'],
+            'ai.lihat_riwayat_sendiri': ['ai.lihat_riwayat_sendiri'],
+            'ai.kelola': ['ai.kelola'],
+            'ai.lihat_semua_riwayat': ['ai.lihat_semua_riwayat'],
         }
 
         codes_to_check = alias_map.get(perm_code, [perm_code])
@@ -169,6 +174,8 @@ class Document(db.Model):
     created_at = db.Column(db.DateTime, default=utc_now)
     current_version_id = db.Column(db.Integer, db.ForeignKey('document_versions.id'), nullable=True)
     is_deleted = db.Column(db.Boolean, default=False)
+    classification = db.Column(db.String(20), nullable=False, default='internal', server_default='internal', index=True)
+    ai_indexable = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text('1'))
 
     versions = db.relationship('DocumentVersion', backref='document', lazy='dynamic',
                                 foreign_keys='DocumentVersion.document_id',
@@ -176,6 +183,10 @@ class Document(db.Model):
     current_version = db.relationship('DocumentVersion',
                                       foreign_keys=[current_version_id],
                                       post_update=True)
+    chunks = db.relationship('DocChunk', backref='document', lazy='dynamic',
+                             cascade='all, delete-orphan')
+    ingestion_jobs = db.relationship('IngestionJob', backref='document', lazy='dynamic',
+                                     cascade='all, delete-orphan')
 
     @property
     def latest_version(self):
@@ -210,6 +221,9 @@ class DocumentVersion(db.Model):
     change_note = db.Column(db.Text, default='')
     uploaded_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     uploaded_at = db.Column(db.DateTime, default=utc_now)
+    render_pdf_path = db.Column(db.String(255), nullable=True)
+    page_count = db.Column(db.Integer, nullable=True)
+    extract_status = db.Column(db.String(30), nullable=True)
 
     uploader = db.relationship('User', foreign_keys=[uploaded_by])
 
@@ -255,6 +269,12 @@ class AuditLog(db.Model):
             'password_change': 'Ganti Password',
             'permission_change': 'Perubahan Hak Akses',
             'category_change': 'Perubahan Kategori',
+            'ai.query': 'Pertanyaan Asisten AI',
+            'ai.refused': 'Penolakan Asisten AI',
+            'ai.error': 'Error Asisten AI',
+            'ai.feedback': 'Umpan Balik AI',
+            'ai.reindex': 'Reindex Dokumen AI',
+            'ai.settings_changed': 'Perubahan Pengaturan AI',
         }
         return labels.get(self.action, self.action)
 
@@ -328,6 +348,178 @@ class LoginAttempt(db.Model):
 
     def __repr__(self):
         return f'<LoginAttempt {self.username} success={self.success}>'
+
+
+# ==============================================================================
+# AI Document Assistant (RAG) Models
+# ==============================================================================
+
+class DocChunk(db.Model):
+    __tablename__ = 'doc_chunks'
+    __table_args__ = (
+        db.Index('ix_doc_chunks_doc_ver_active', 'document_id', 'version_id', 'is_active'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    public_id = db.Column(db.String(36), unique=True, nullable=False, default=generate_uuid, index=True)
+    document_id = db.Column(db.Integer, db.ForeignKey('documents.id', ondelete='CASCADE'), nullable=False)
+    version_id = db.Column(db.Integer, db.ForeignKey('document_versions.id', ondelete='CASCADE'), nullable=False)
+    chunk_index = db.Column(db.Integer, nullable=False, default=0)
+    text = db.Column(db.Text, nullable=False)
+    text_hash = db.Column(db.String(64), nullable=False, index=True)
+    location_type = db.Column(db.String(20), nullable=False, default='page')  # page / line_range / sheet / visio_page
+    page_start = db.Column(db.Integer, nullable=True)
+    page_end = db.Column(db.Integer, nullable=True)
+    line_start = db.Column(db.Integer, nullable=True)
+    line_end = db.Column(db.Integer, nullable=True)
+    sheet_name = db.Column(db.String(120), nullable=True)
+    section_path = db.Column(db.String(512), nullable=False, default='')
+    heading = db.Column(db.String(255), nullable=False, default='')
+    is_ocr = db.Column(db.Boolean, nullable=False, default=False)
+    token_count = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=False, index=True)
+    embedding_model = db.Column(db.String(100), nullable=False, default='')
+    pipeline_version = db.Column(db.String(32), nullable=False, default='v1')
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    version = db.relationship('DocumentVersion', foreign_keys=[version_id])
+
+    def __repr__(self):
+        return f'<DocChunk doc={self.document_id} ver={self.version_id} idx={self.chunk_index}>'
+
+
+db.event.listen(
+    DocChunk.__table__,
+    'after_create',
+    db.DDL(
+        "CREATE VIRTUAL TABLE IF NOT EXISTS doc_chunks_fts USING fts5("
+        "text, heading, section_path, content='doc_chunks', content_rowid='id', "
+        "tokenize='unicode61 tokenchars ''._-:/'''"
+        ")"
+    ).execute_if(dialect='sqlite'),
+)
+
+
+class IngestionJob(db.Model):
+    __tablename__ = 'ingestion_jobs'
+    __table_args__ = (
+        db.UniqueConstraint('version_id', 'pipeline_version', name='uq_ingestion_version_pipeline'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    document_id = db.Column(db.Integer, db.ForeignKey('documents.id', ondelete='CASCADE'), nullable=False, index=True)
+    version_id = db.Column(db.Integer, db.ForeignKey('document_versions.id', ondelete='CASCADE'), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='queued', index=True)  # queued/processing/indexed/failed/skipped/no_text
+    attempts = db.Column(db.Integer, nullable=False, default=0)
+    error_code = db.Column(db.String(64), nullable=True)
+    error_message = db.Column(db.Text, nullable=True)
+    pipeline_version = db.Column(db.String(32), nullable=False, default='v1')
+    locked_by = db.Column(db.String(120), nullable=True)
+    locked_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+    started_at = db.Column(db.DateTime, nullable=True)
+    finished_at = db.Column(db.DateTime, nullable=True)
+
+    version = db.relationship('DocumentVersion', foreign_keys=[version_id])
+
+    def __repr__(self):
+        return f'<IngestionJob {self.id} ver={self.version_id} status={self.status}>'
+
+
+class AIConversation(db.Model):
+    __tablename__ = 'ai_conversations'
+
+    id = db.Column(db.Integer, primary_key=True)
+    public_id = db.Column(db.String(36), unique=True, nullable=False, default=generate_uuid, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    title = db.Column(db.String(255), nullable=False, default='Percakapan Baru')
+    created_at = db.Column(db.DateTime, default=utc_now)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now, index=True)
+
+    user = db.relationship('User', backref=db.backref('ai_conversations', lazy='dynamic', cascade='all, delete-orphan'))
+    messages = db.relationship('AIMessage', backref='conversation', lazy='dynamic',
+                               order_by='AIMessage.created_at.asc()', cascade='all, delete-orphan')
+
+    def __repr__(self):
+        return f'<AIConversation {self.public_id} user={self.user_id}>'
+
+
+class AIMessage(db.Model):
+    __tablename__ = 'ai_messages'
+
+    id = db.Column(db.Integer, primary_key=True)
+    public_id = db.Column(db.String(36), unique=True, nullable=False, default=generate_uuid, index=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey('ai_conversations.id', ondelete='CASCADE'), nullable=False, index=True)
+    role = db.Column(db.String(20), nullable=False)  # 'user' or 'assistant'
+    content = db.Column(db.Text, nullable=False, default='')
+    status = db.Column(db.String(20), nullable=False, default='answered', index=True)  # answered/refused/error
+    language = db.Column(db.String(10), nullable=False, default='id')
+    model = db.Column(db.String(100), nullable=True)
+    latency_ms = db.Column(db.Integer, nullable=True)
+    request_id = db.Column(db.String(64), nullable=True, index=True)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+
+    citations = db.relationship('AIMessageCitation', backref='message', lazy='dynamic',
+                                order_by='AIMessageCitation.rank.asc()', cascade='all, delete-orphan')
+    feedbacks = db.relationship('AIFeedback', backref='message', lazy='dynamic',
+                                cascade='all, delete-orphan')
+
+    def __repr__(self):
+        return f'<AIMessage {self.id} role={self.role} status={self.status}>'
+
+
+class AIMessageCitation(db.Model):
+    __tablename__ = 'ai_message_citations'
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(db.Integer, db.ForeignKey('ai_messages.id', ondelete='CASCADE'), nullable=False, index=True)
+    chunk_id = db.Column(db.Integer, db.ForeignKey('doc_chunks.id', ondelete='SET NULL'), nullable=True)
+    document_id = db.Column(db.Integer, db.ForeignKey('documents.id', ondelete='SET NULL'), nullable=True)
+    version_id = db.Column(db.Integer, db.ForeignKey('document_versions.id', ondelete='SET NULL'), nullable=True)
+    doc_title_snapshot = db.Column(db.String(255), nullable=False)
+    version_number_snapshot = db.Column(db.Integer, nullable=False)
+    location_label_snapshot = db.Column(db.String(120), nullable=False, default='')
+    section_path_snapshot = db.Column(db.String(512), nullable=False, default='')
+    rank = db.Column(db.Integer, nullable=False, default=1)
+    score = db.Column(db.Float, nullable=False, default=0.0)
+
+    chunk = db.relationship('DocChunk', foreign_keys=[chunk_id])
+    document = db.relationship('Document', foreign_keys=[document_id])
+    version = db.relationship('DocumentVersion', foreign_keys=[version_id])
+
+    def __repr__(self):
+        return f'<AIMessageCitation msg={self.message_id} rank={self.rank}>'
+
+
+class AIFeedback(db.Model):
+    __tablename__ = 'ai_feedback'
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(db.Integer, db.ForeignKey('ai_messages.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    rating = db.Column(db.String(10), nullable=False)  # 'up' or 'down'
+    reason = db.Column(db.String(64), nullable=True)
+    comment = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+    user = db.relationship('User', foreign_keys=[user_id])
+
+    def __repr__(self):
+        return f'<AIFeedback msg={self.message_id} rating={self.rating}>'
+
+
+class AISetting(db.Model):
+    __tablename__ = 'ai_settings'
+
+    key = db.Column(db.String(100), primary_key=True)
+    value = db.Column(db.Text, nullable=True)
+    updated_by = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
+
+    updater = db.relationship('User', foreign_keys=[updated_by])
+
+    def __repr__(self):
+        return f'<AISetting {self.key}>'
 
 
 @login_manager.user_loader

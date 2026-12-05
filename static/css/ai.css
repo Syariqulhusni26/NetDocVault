@@ -1,0 +1,657 @@
+/* ==========================================================================
+   NetDocVault - AI Document Assistant UI (Responsive, Light & Dark Mode)
+   Uses BNCT Ember Theme variables from theme.css
+   ========================================================================== */
+
+.ai-notice-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-card-sm);
+  background-color: var(--primary-100);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+[data-theme="dark"] .ai-notice-banner {
+  background-color: rgba(10, 26, 140, 0.28);
+  color: #DCE3FF;
+}
+
+.ai-chat-shell {
+  display: flex;
+  gap: 18px;
+  min-height: 540px;
+  max-width: 100%;
+  position: relative;
+}
+
+/* Conversation History Sidebar (Desktop) & Drawer (Mobile/Tablet) */
+.ai-conv-sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 74vh;
+}
+
+.ai-conv-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.ai-conv-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: var(--card-soft);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+  transition: var(--transition);
+  text-align: left;
+  width: 100%;
+}
+
+.ai-conv-item:hover {
+  background-color: var(--card-hover);
+}
+
+.ai-conv-item.active {
+  background-color: var(--ink);
+  color: var(--ink-text);
+}
+
+.ai-conv-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-conv-del-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ai-conv-del-btn:hover {
+  opacity: 1;
+  background-color: rgba(232, 40, 60, 0.16);
+  color: var(--accent);
+}
+
+/* Main Chat Panel */
+.ai-chat-main {
+  flex: 1;
+  min-width: 0;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  max-height: 74vh;
+  overflow: hidden;
+}
+
+.ai-chat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--card-soft);
+}
+
+.ai-scope-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ai-scope-select {
+  min-height: 44px;
+  font-size: 16px !important;
+  max-width: 100%;
+  flex: 1;
+  min-width: 150px;
+}
+
+.ai-drawer-toggle-btn {
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-drawer-overlay {
+  display: none;
+}
+
+.ai-drawer-close-btn {
+  display: none;
+}
+
+/* Messages Stream */
+.ai-messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+
+.ai-empty-prompts {
+  margin: auto 0;
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.ai-sample-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.ai-sample-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ai-sample-btn:hover {
+  border-color: var(--primary);
+  background-color: var(--card-hover);
+}
+
+/* Message Bubbles */
+.ai-msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ai-msg-row.user {
+  align-items: flex-end;
+}
+
+.ai-msg-row.assistant {
+  align-items: flex-start;
+}
+
+.ai-msg-bubble {
+  max-width: min(820px, 100%);
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ai-msg-row.user .ai-msg-bubble {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-msg-row.assistant .ai-msg-bubble {
+  background-color: var(--card-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  width: 100%;
+}
+
+.ai-msg-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ai-markdown-body p {
+  margin: 0 0 10px 0;
+}
+
+.ai-markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-markdown-body ul,
+.ai-markdown-body ol {
+  margin: 6px 0 10px 20px;
+  padding: 0;
+}
+
+.ai-markdown-body li {
+  margin-bottom: 4px;
+}
+
+.ai-markdown-body pre {
+  background-color: var(--ink);
+  color: #F8FAFC;
+  padding: 12px 14px;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  margin: 10px 0;
+  max-width: 100%;
+}
+
+.ai-markdown-body code {
+  background-color: rgba(10, 26, 140, 0.08);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] .ai-markdown-body code {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.ai-markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.ai-markdown-body blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background-color: var(--chip-yellow-bg);
+  color: var(--chip-yellow-text);
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+/* Inline Citation Chip [1] */
+.ai-cite-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  margin: 0 2px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  background-color: var(--primary-100);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: var(--transition);
+}
+
+.ai-cite-chip:hover,
+.ai-cite-chip.active {
+  background-color: var(--primary);
+  color: #FFFFFF;
+}
+
+/* Citation Cards Grid */
+.ai-citations-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-citation-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  transition: var(--transition);
+}
+
+.ai-citation-card.highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.ai-citation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-citation-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.ai-citation-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ai-citation-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.ai-citation-actions .btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
+
+/* Feedback Row */
+.ai-feedback-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.ai-fb-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.ai-fb-btn.active-up {
+  background-color: var(--chip-green-bg);
+  color: var(--chip-green-text);
+  border-color: var(--chip-green-text);
+}
+
+.ai-fb-btn.active-down {
+  background-color: var(--chip-red-bg);
+  color: var(--chip-red-text);
+  border-color: var(--chip-red-text);
+}
+
+.ai-fb-reason-box {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Input Composer */
+.ai-composer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+}
+
+.ai-composer-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.ai-input-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ai-textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 140px;
+  resize: vertical;
+  font-size: 16px !important;
+  line-height: 1.45;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border);
+  background-color: var(--card-soft);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.ai-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.ai-composer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.ai-char-counter.over {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ai-send-btn,
+.ai-cancel-btn {
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Skeleton Loader */
+.ai-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.ai-skeleton-line {
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--card) 25%, var(--card-hover) 50%, var(--card) 75%);
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.3s infinite;
+}
+
+@keyframes ai-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Desktop Document Viewer Modal */
+.ai-viewer-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 19, 64, 0.65);
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ai-viewer-modal.is-open {
+  display: flex;
+}
+
+.ai-viewer-dialog {
+  background-color: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  width: min(1040px, 100%);
+  height: min(86vh, 840px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.ai-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--card-soft);
+}
+
+.ai-viewer-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background-color: #FFFFFF;
+}
+
+/* Honest Limitation Footnote */
+.ai-limitation-note {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Responsive Breakpoints: Tablet & Mobile (<= 900px) */
+@media (max-width: 900px) {
+  .ai-drawer-toggle-btn {
+    display: inline-flex;
+  }
+
+  .ai-conv-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    max-height: 100vh;
+    z-index: 1100;
+    border-radius: 0 20px 20px 0;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+
+  .ai-conv-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .ai-drawer-overlay.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(11, 19, 64, 0.55);
+    z-index: 1050;
+  }
+
+  .ai-drawer-close-btn {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-chat-main {
+    min-height: 62vh;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-messages-area {
+    padding: 12px;
+  }
+
+  .ai-msg-bubble {
+    padding: 12px 14px;
+  }
+
+  .ai-citations-list {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-composer {
+    padding: 10px 12px;
+  }
+}

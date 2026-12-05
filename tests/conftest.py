@@ -23,7 +23,8 @@ def app():
             username='admin',
             full_name='System Admin',
             role='admin',
-            is_active=True
+            is_active=True,
+            clearance_level=3,
         )
         admin.set_password('AdminBNCT!2026')
         db.session.add(admin)
@@ -56,7 +57,11 @@ def app():
             ('manage_users', 'Kelola Pengguna'),
             ('manage_categories', 'Kelola Kategori'),
             ('manage_permissions', 'Kelola Hak Akses'),
-            ('export_audit_log', 'Ekspor Audit Log')
+            ('export_audit_log', 'Ekspor Audit Log'),
+            ('ai.gunakan', 'Gunakan Asisten AI'),
+            ('ai.lihat_riwayat_sendiri', 'Lihat Riwayat AI Sendiri'),
+            ('ai.kelola', 'Kelola Asisten AI'),
+            ('ai.lihat_semua_riwayat', 'Lihat Semua Riwayat AI'),
         ]
         for code, name in perms:
             p = Permission(code=code, name=name)
@@ -67,13 +72,21 @@ def app():
         # Role permissions
         for p in Permission.query.all():
             db.session.add(RolePermission(role='admin', permission_id=p.id))
-            if p.code in ['view_dashboard', 'view_documents', 'upload_document', 'update_version', 'download_document', 'diff_view']:
+            if p.code in [
+                'view_dashboard', 'view_documents', 'upload_document',
+                'update_version', 'download_document', 'diff_view',
+                'ai.gunakan', 'ai.lihat_riwayat_sendiri',
+            ]:
                 db.session.add(RolePermission(role='user', permission_id=p.id))
 
         db.session.commit()
 
         yield app
         db.session.remove()
+        if db.engine.dialect.name == 'sqlite':
+            with db.engine.begin() as conn:
+                conn.execute(db.text('PRAGMA foreign_keys=OFF'))
+                conn.execute(db.text('DROP TABLE IF EXISTS doc_chunks_fts'))
         db.drop_all()
 
 

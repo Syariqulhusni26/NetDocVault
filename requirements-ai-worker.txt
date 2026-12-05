@@ -1,0 +1,6 @@
+# Additional pinned dependencies for the AI Document Ingestion Worker
+# (Kept separate so the main `web` image remains slim)
+pymupdf==1.27.2.3
+pdfplumber==0.11.11
+openpyxl==3.1.5
+pytesseract==0.3.13

@@ -1,0 +1,360 @@
+/* ==========================================================================
+   NetDocVault - Access Control (Hak Akses) & Per-User Modal Styles
+   BNCT Navy & Red Palette, Light & Dark Mode Ready, Mobile Responsive
+   ========================================================================== */
+
+.perm-tabs-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  background-color: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  margin-bottom: 20px;
+}
+
+.perm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.perm-tab-btn:hover {
+  color: var(--text);
+}
+
+.perm-tab-btn.active {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.perm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.perm-toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.perm-search-input {
+  flex: 1;
+  min-width: 210px;
+  min-height: 44px;
+}
+
+.perm-filter-select {
+  min-width: 150px;
+  max-width: 210px;
+  min-height: 44px;
+}
+
+.perm-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.perm-override-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.perm-action-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Module group header inside Role Matrix & Modal */
+.perm-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: var(--card-soft);
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+  margin: 18px 0 10px;
+}
+
+.perm-group-header:first-child {
+  margin-top: 4px;
+}
+
+/* ── Per-User Access Modal Dialog ── */
+.perm-modal-backdrop {
+  padding: 16px;
+}
+
+.perm-modal-dialog {
+  max-width: min(820px, 96vw);
+  width: 100%;
+  max-height: 90dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.perm-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--card);
+  flex-shrink: 0;
+}
+
+.perm-modal-user-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.perm-modal-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #1E3A8A);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.perm-modal-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card-soft);
+  color: var(--text);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.perm-modal-close:hover {
+  background-color: var(--border);
+}
+
+.perm-modal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 14px 22px;
+  background-color: var(--card-soft);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.perm-modal-body {
+  padding: 16px 22px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.perm-modal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card-sm);
+  background-color: var(--card);
+  margin-bottom: 8px;
+}
+
+.perm-modal-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.perm-modal-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.perm-role-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--chip-gray-bg);
+  color: var(--chip-gray-text);
+}
+
+.perm-role-badge.is-on {
+  background-color: var(--chip-blue-bg);
+  color: var(--chip-blue-text);
+}
+
+/* 3-State Segmented Control */
+.perm-seg-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--card-soft);
+  padding: 3px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.perm-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 11px;
+  min-height: 36px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.perm-seg-btn:hover:not(:disabled) {
+  color: var(--text);
+  background-color: var(--card);
+}
+
+.perm-seg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.perm-seg-btn.active-inherit {
+  background-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.perm-seg-btn.active-allow {
+  background-color: #16A34A;
+  color: #FFFFFF;
+}
+
+.perm-seg-btn.active-deny {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.perm-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  background-color: var(--card);
+  flex-shrink: 0;
+}
+
+.perm-modal-footer-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.perm-modal-footer-actions .btn {
+  min-height: 44px;
+}
+
+/* Mobile Responsive Refinements */
+@media (max-width: 767px) {
+  .perm-tabs-bar {
+    width: 100%;
+    border-radius: var(--radius-card-sm);
+  }
+  .perm-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+  .perm-modal-backdrop {
+    padding: 8px;
+  }
+  .perm-modal-dialog {
+    max-width: 100vw;
+    max-height: 94dvh;
+  }
+  .perm-modal-header,
+  .perm-modal-controls,
+  .perm-modal-body,
+  .perm-modal-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .perm-modal-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .perm-seg-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .perm-seg-btn {
+    min-height: 44px;
+    text-align: center;
+  }
+  .perm-modal-footer-actions {
+    width: 100%;
+  }
+  .perm-modal-footer-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .perm-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

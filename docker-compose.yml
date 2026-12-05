@@ -1,0 +1,175 @@
+# ==============================================================================
+# NetDocVault Docker Compose Stack (Portainer Compatible)
+# Default run (without AI): docker compose up -d
+# With AI Assistant profile: docker compose --profile ai up -d
+# ==============================================================================
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    image: netdocvault-web:2.1.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-5000}:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-in-production}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/netdocvault.db}
+      ADMIN_URL_PREFIX: ${ADMIN_URL_PREFIX:-/management}
+      FLASK_APP: wsgi.py
+      FLASK_ENV: production
+      AI_ENABLED: ${AI_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-netdocvault_chunks}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-qwen2.5:7b-instruct}
+      AI_LLM_TIMEOUT: ${AI_LLM_TIMEOUT:-180}
+      AI_EMBED_TIMEOUT: ${AI_EMBED_TIMEOUT:-120}
+      AI_TOP_N_CONTEXT: ${AI_TOP_N_CONTEXT:-6}
+      AI_MAX_CONTEXT_TOKENS: ${AI_MAX_CONTEXT_TOKENS:-3000}
+      AI_LLM_MAX_TOKENS: ${AI_LLM_MAX_TOKENS:-1024}
+      AI_RERANKER_ENABLED: ${AI_RERANKER_ENABLED:-false}
+      AI_RELEVANCE_THRESHOLD: ${AI_RELEVANCE_THRESHOLD:-0.35}
+      AI_CLOUD_PROVIDER_ENABLED: ${AI_CLOUD_PROVIDER_ENABLED:-false}
+      AI_QUERY_LOG_RETENTION_DAYS: ${AI_QUERY_LOG_RETENTION_DAYS:-90}
+    volumes:
+      - netdocvault_db:/app/data
+      - netdocvault_storage:/app/storage
+      - netdocvault_logs:/app/logs
+    networks:
+      - netdocvault_internal
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "http://127.0.0.1:5000/health" ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+
+  qdrant:
+    profiles: [ "ai" ]
+    image: qdrant/qdrant:v1.16.3
+    restart: unless-stopped
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - netdocvault_internal
+    # No host ports published by default (isolated on internal Docker network)
+    healthcheck:
+      test: [ "CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6333' || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+
+  ollama:
+    profiles: [ "ai" ]
+    image: ollama/ollama:0.40.21
+    restart: unless-stopped
+    environment:
+      OLLAMA_HOST: "0.0.0.0:11434"
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-1}
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-1}
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - netdocvault_internal
+    # No host ports published by default (isolated on internal Docker network)
+    healthcheck:
+      test: [ "CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1" ]
+      interval: 15s
+      timeout: 10s
+      start_period: 20s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "6.0"
+          memory: 5632M
+
+  ollama-init:
+    profiles: [ "ai" ]
+    image: ollama/ollama:0.40.21
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-qwen2.5:7b-instruct}
+    entrypoint: [ "/bin/sh", "-c" ]
+    command:
+      - |
+        echo "[ollama-init] Verifying/pulling embedding model: $$AI_EMBEDDING_MODEL"
+        ollama pull "$$AI_EMBEDDING_MODEL"
+        echo "[ollama-init] Verifying/pulling LLM model: $$AI_LLM_MODEL"
+        ollama pull "$$AI_LLM_MODEL"
+        echo "[ollama-init] Models ready."
+    networks:
+      - netdocvault_internal
+
+  worker:
+    profiles: [ "ai" ]
+    build:
+      context: .
+      target: worker
+    image: netdocvault-worker:2.1.0
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-in-production}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/netdocvault.db}
+      NETDOCVAULT_DB_PATH: /app/data/netdocvault.db
+      AI_ENABLED: ${AI_ENABLED:-true}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-netdocvault_chunks}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-bge-m3}
+      AI_LLM_MODEL: ${AI_LLM_MODEL:-qwen2.5:7b-instruct}
+      AI_EMBED_TIMEOUT: ${AI_EMBED_TIMEOUT:-120}
+      AI_PIPELINE_VERSION: ${AI_PIPELINE_VERSION:-v1}
+    volumes:
+      - netdocvault_db:/app/data
+      - netdocvault_storage:/app/storage
+      - netdocvault_logs:/app/logs
+    networks:
+      - netdocvault_internal
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1536M
+
+networks:
+  netdocvault_internal:
+    driver: bridge
+
+volumes:
+  netdocvault_db:
+  netdocvault_storage:
+  netdocvault_logs:
+  qdrant_storage:
+  ollama_models:

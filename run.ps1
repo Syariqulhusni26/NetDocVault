@@ -14,4 +14,4 @@ Write-Host "[INFO] Tekan tombol CTRL + C untuk mematikan server kapan saja." -Fo
 Write-Host "---------------------------------------------------------------------" -ForegroundColor DarkGray
 Write-Host ""
 
-& "$PSScriptRoot\venv\Scripts\python.exe" "$PSScriptRoot\app.py"
+& "$PSScriptRoot\venv\Scripts\python.exe" -m app
